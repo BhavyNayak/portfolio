@@ -1,12 +1,15 @@
 import React, { useState } from 'react';
-import { Mail, Phone, Send, Copy, Check, MessageSquare, ArrowUpRight, Sparkles } from 'lucide-react';
+import { Mail, Phone, Send, Copy, Check, MessageSquare, ArrowUpRight, Sparkles, Loader2, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { GithubIcon, LinkedinIcon } from './Icons';
+
+const WEB3FORMS_ACCESS_KEY = import.meta.env.VITE_WEB3FORMS_ACCESS_KEY || '22ad3992-fb63-4eac-bcb5-820cc363b473';
 
 export default function Contact() {
   const [copied, setCopied] = useState('');
   const [formState, setFormState] = useState({ name: '', email: '', subject: '', message: '' });
   const [submitted, setSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [statusMessage, setStatusMessage] = useState({ type: '', text: '' });
 
   const handleCopy = (text, label) => {
     navigator.clipboard.writeText(text);
@@ -14,16 +17,58 @@ export default function Contact() {
     setTimeout(() => setCopied(''), 2500);
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!formState.name || !formState.email || !formState.message) return;
+    if (!formState.name.trim() || !formState.email.trim() || !formState.message.trim()) {
+      setStatusMessage({
+        type: 'error',
+        text: 'Please fill out all required fields (Name, Email, and Message).'
+      });
+      return;
+    }
 
     setIsSubmitting(true);
-    // Simulate API dispatch with rapid feedback
-    setTimeout(() => {
+    setStatusMessage({ type: '', text: '' });
+
+    try {
+      const formData = new FormData(e.target);
+      formData.set('access_key', WEB3FORMS_ACCESS_KEY);
+      formData.set('from_name', formState.name ? `${formState.name} via Portfolio` : 'Portfolio Contact');
+
+      const customSubject = formState.subject.trim()
+        ? `[Portfolio Inquiry] ${formState.subject.trim()} - from ${formState.name}`
+        : `[Portfolio Inquiry] New message from ${formState.name}`;
+      formData.set('subject', customSubject);
+
+      const response = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        body: formData
+      });
+
+      const data = await response.json();
+
+      if (response.ok && data.success) {
+        setSubmitted(true);
+        setStatusMessage({
+          type: 'success',
+          text: data.message || 'Thank you! Your message has been sent successfully.'
+        });
+        setFormState({ name: '', email: '', subject: '', message: '' });
+      } else {
+        setStatusMessage({
+          type: 'error',
+          text: data.message || 'Unable to submit your message. Please try again or contact me directly via email.'
+        });
+      }
+    } catch (error) {
+      console.error('Contact form submission error:', error);
+      setStatusMessage({
+        type: 'error',
+        text: 'A network error occurred. Please verify your connection or reach out directly.'
+      });
+    } finally {
       setIsSubmitting(false);
-      setSubmitted(true);
-    }, 600);
+    }
   };
 
   const mailtoHref = `mailto:nayakbhavy132@gmail.com?cc=bhavynayak@outlook.com&subject=${encodeURIComponent(
@@ -174,34 +219,62 @@ export default function Contact() {
               </p>
 
               {submitted ? (
-                <div className="p-8 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-center space-y-4 animate-fade-in">
-                  <div className="w-12 h-12 rounded-full bg-emerald-500/20 text-emerald-400 mx-auto flex items-center justify-center">
-                    <Check className="w-6 h-6" />
+                <div className="p-8 sm:p-10 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-center space-y-4 animate-fade-in">
+                  <div className="w-14 h-14 rounded-full bg-emerald-500/20 text-emerald-400 mx-auto flex items-center justify-center ring-8 ring-emerald-500/10">
+                    <CheckCircle2 className="w-7 h-7" />
                   </div>
-                  <h4 className="text-lg font-bold text-white">
-                    Message Prepared!
-                  </h4>
-                  <p className="text-xs sm:text-sm text-text-secondary max-w-md mx-auto">
-                    Thank you, {formState.name}. Click below to dispatch directly via your email client to both addresses, or copy the message.
-                  </p>
-                  <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-                    <a
-                      href={mailtoHref}
-                      className="px-5 py-2.5 rounded-xl bg-accent-blue text-white text-xs font-semibold hover:bg-blue-600 transition-colors inline-flex items-center gap-2"
+                  <div className="space-y-1.5">
+                    <h4 className="text-xl font-bold text-white tracking-tight">
+                      Message Sent Successfully!
+                    </h4>
+                    <p className="text-xs sm:text-sm text-text-secondary max-w-md mx-auto leading-relaxed">
+                      Thank you! Your message has been sent directly to Bhavy's inbox. I typically review inquiries and respond within 24 hours.
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-center gap-3 pt-3">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSubmitted(false);
+                        setStatusMessage({ type: '', text: '' });
+                      }}
+                      className="px-5 py-2.5 rounded-xl bg-accent-blue text-white text-xs font-semibold hover:bg-blue-600 transition-colors inline-flex items-center gap-2 shadow-glow-blue"
                     >
                       <Send className="w-3.5 h-3.5" />
-                      <span>Open in Email App</span>
-                    </a>
-                    <button
-                      onClick={() => setSubmitted(false)}
-                      className="px-4 py-2.5 rounded-xl bg-bg-primary border border-border-subtle text-xs text-text-secondary hover:text-white"
-                    >
-                      Send Another
+                      <span>Send Another Message</span>
                     </button>
+                    <a
+                      href={mailtoHref}
+                      className="px-4 py-2.5 rounded-xl bg-bg-primary border border-border-subtle text-xs text-text-secondary hover:text-white inline-flex items-center gap-1.5 transition-colors"
+                    >
+                      <span>Also Open in Email App</span>
+                      <ArrowUpRight className="w-3.5 h-3.5 text-text-muted" />
+                    </a>
                   </div>
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-4">
+                  {/* Web3Forms required hidden key and honeypot for spam prevention */}
+                  <input type="hidden" name="access_key" value={WEB3FORMS_ACCESS_KEY} />
+                  <input
+                    type="checkbox"
+                    name="botcheck"
+                    className="hidden"
+                    style={{ display: 'none' }}
+                    tabIndex={-1}
+                    autoComplete="off"
+                  />
+
+                  {statusMessage.type === 'error' && (
+                    <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 flex items-start gap-3 text-rose-300 text-xs animate-fade-in">
+                      <AlertCircle className="w-4 h-4 text-rose-400 flex-shrink-0 mt-0.5" />
+                      <div className="flex-1">
+                        <span className="font-semibold block text-rose-200">Unable to send message</span>
+                        <span>{statusMessage.text}</span>
+                      </div>
+                    </div>
+                  )}
+
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label className="text-xs font-mono text-text-muted block mb-1.5">
@@ -209,11 +282,12 @@ export default function Contact() {
                       </label>
                       <input
                         type="text"
+                        name="name"
                         required
                         placeholder="Alex Morgan"
                         value={formState.name}
                         onChange={(e) => setFormState({ ...formState, name: e.target.value })}
-                        className="w-full px-4 py-2.5 rounded-xl bg-bg-primary border border-border-subtle focus:border-accent-blue focus:outline-none text-xs sm:text-sm text-white placeholder-text-muted"
+                        className="w-full px-4 py-2.5 rounded-xl bg-bg-primary border border-border-subtle focus:border-accent-blue focus:outline-none text-xs sm:text-sm text-white placeholder-text-muted transition-colors"
                       />
                     </div>
 
@@ -223,11 +297,12 @@ export default function Contact() {
                       </label>
                       <input
                         type="email"
+                        name="email"
                         required
                         placeholder="alex@company.com"
                         value={formState.email}
                         onChange={(e) => setFormState({ ...formState, email: e.target.value })}
-                        className="w-full px-4 py-2.5 rounded-xl bg-bg-primary border border-border-subtle focus:border-accent-blue focus:outline-none text-xs sm:text-sm text-white placeholder-text-muted"
+                        className="w-full px-4 py-2.5 rounded-xl bg-bg-primary border border-border-subtle focus:border-accent-blue focus:outline-none text-xs sm:text-sm text-white placeholder-text-muted transition-colors"
                       />
                     </div>
                   </div>
@@ -238,10 +313,11 @@ export default function Contact() {
                     </label>
                     <input
                       type="text"
+                      name="subject"
                       placeholder="Python Full-Stack Opening / AI Agent Project"
                       value={formState.subject}
                       onChange={(e) => setFormState({ ...formState, subject: e.target.value })}
-                      className="w-full px-4 py-2.5 rounded-xl bg-bg-primary border border-border-subtle focus:border-accent-blue focus:outline-none text-xs sm:text-sm text-white placeholder-text-muted"
+                      className="w-full px-4 py-2.5 rounded-xl bg-bg-primary border border-border-subtle focus:border-accent-blue focus:outline-none text-xs sm:text-sm text-white placeholder-text-muted transition-colors"
                     />
                   </div>
 
@@ -250,12 +326,13 @@ export default function Contact() {
                       Project Details / Message *
                     </label>
                     <textarea
+                      name="message"
                       required
                       rows={5}
                       placeholder="Tell me about the engineering requirements, team, tech stack, or problem you are solving..."
                       value={formState.message}
                       onChange={(e) => setFormState({ ...formState, message: e.target.value })}
-                      className="w-full px-4 py-2.5 rounded-xl bg-bg-primary border border-border-subtle focus:border-accent-blue focus:outline-none text-xs sm:text-sm text-white placeholder-text-muted resize-none"
+                      className="w-full px-4 py-2.5 rounded-xl bg-bg-primary border border-border-subtle focus:border-accent-blue focus:outline-none text-xs sm:text-sm text-white placeholder-text-muted resize-none transition-colors"
                     />
                   </div>
 
@@ -263,13 +340,16 @@ export default function Contact() {
                     <button
                       type="submit"
                       disabled={isSubmitting}
-                      className="w-full sm:w-auto px-7 py-3 rounded-xl bg-accent-blue text-white text-xs font-semibold hover:bg-blue-600 transition-all flex items-center justify-center gap-2 shadow-glow-blue disabled:opacity-50"
+                      className="w-full sm:w-auto px-7 py-3 rounded-xl bg-accent-blue text-white text-xs font-semibold hover:bg-blue-600 transition-all flex items-center justify-center gap-2 shadow-glow-blue disabled:opacity-60 disabled:cursor-not-allowed"
                     >
                       {isSubmitting ? (
-                        <span>Processing...</span>
+                        <>
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          <span>Sending Message...</span>
+                        </>
                       ) : (
                         <>
-                          <span>Submit Message</span>
+                          <span>Send Message</span>
                           <Send className="w-3.5 h-3.5" />
                         </>
                       )}
@@ -279,7 +359,7 @@ export default function Contact() {
                       href={mailtoHref}
                       className="text-xs font-mono text-text-muted hover:text-accent-blue transition-colors inline-flex items-center gap-1"
                     >
-                      <span>Or click to send via direct mailto link</span>
+                      <span>Or send via native email client</span>
                       <ArrowUpRight className="w-3 h-3" />
                     </a>
                   </div>
