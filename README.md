@@ -2,7 +2,7 @@
 
 [![Live Website](https://img.shields.io/badge/Live-bhavynayak.in-3b82f6?style=for-the-badge&logo=google-chrome&logoColor=white)](https://bhavynayak.in)
 [![Vite](https://img.shields.io/badge/Vite-8.3.0-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vitejs.dev/)
-[![React](https://img.shields.io/badge/React-18-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://reactjs.org/)
+[![React](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://reactjs.org/)
 [![TailwindCSS](https://img.shields.io/badge/Tailwind_CSS-v3-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
 [![License](https://img.shields.io/badge/License-MIT-emerald?style=for-the-badge)](LICENSE)
 
@@ -12,65 +12,38 @@
 
 ## 🎯 Overview
 
-Built with modern web performance standards, this portfolio showcases production engineering capability, full-stack systems, autonomous AI agents, and commercial software delivery. 
+Personal portfolio of **Bhavy Nayak** (also searched as *Bhavya Nayak*): Python full-stack & AI engineer, Ahmedabad.
 
-### Key Highlights
-- ⚡ **Lightning-Fast Performance**: Total bundle compressed under **105 kB gzipped**, sub-1.5s First Contentful Paint.
-- 🎨 **Minimal Engineering Aesthetic**: Inspired by Vercel, Linear, and Anthropic. Clean typography, `#0f0f0f` dark mode, glassmorphism overlays, and 60 FPS interactive particle constellation canvas.
-- 💡 **Proof-First Showcase**:
-  - **Fitness365**: Full-stack gym management system conceived, built, and commercially sold to a local gym owner.
-  - **AI US Tax Agent**: Production autonomous financial workflow system integrating LangChain, FAISS, and OpenAI GPT-4 function calling (Edgesphere Innovation).
-  - **Velocity**: Jira-like project management SaaS built with FastAPI, PostgreSQL, and React.
-  - **PPT Generation Engine**: Scalable coordinate geometry and image positioning engine (PwC project experience).
-  - **Real-Time Computer Vision**: YOLOv8 multi-object detection and MediaPipe hand-tracking air canvas.
-- 💻 **Interactive Developer CLI Terminal**: Built-in easter egg terminal (`bhavy@bhavynayak:~$`) supporting commands like `whoami`, `skills`, `projects`, `fitness365`, `architecture`, and `contact`.
-- 📊 **Interactive Systems Architecture**: 5-tier interactive node map inspecting Client, FastAPI API Gateway, PostgreSQL & Vectors, AI Reasoning, and AWS Cloud Infrastructure.
+### Highlights
+- ⚡ **Prerendered at build time.** React renders the whole page to static HTML (`scripts/prerender.mjs`), CSS is inlined and fonts are self-hosted and preloaded, so the first paint never waits for JavaScript. The client then hydrates.
+- 🪙 **Traveling 3D coin.** A pure-CSS 3D coin (`src/components/coin`) glides between `[data-coin-anchor]` spots as you scroll, parks as a spinning mini-coin in long gaps, and becomes a drag-to-spin / tap-to-flip toy in the Playground.
+- 🎞️ **Motion.** GSAP + ScrollTrigger (pinned horizontal work rail, stacked service cards, scroll-lit text, drawn timeline) with Lenis smooth scroll. Full `prefers-reduced-motion` support.
+- 🔎 **SEO.** Person / WebSite / ProfilePage JSON-LD (with `alternateName`: Bhavya Nayak, Bhavy), OG image, sitemap, FAQ content.
+- 📅 **Calendly** popup booking (lazy-loaded on first click) + Web3Forms contact form.
+- 💻 Hidden developer terminal (`Ctrl+K` or the backtick key).
 
----
+**Lighthouse (local production build):** mobile Performance 93–95 · Accessibility 100 · Best Practices 100 · SEO 100; desktop Performance 100.
 
-## 🏗️ Systems Architecture
+## 🧱 Structure
 
 ```
-                       bhavynayak.in
-                             │
-                             ▼
-                    [ React.js / Vite ]
-                             │
-                             ▼ (REST / WebSockets)
-                    [ FastAPI Services ]
-                             │
-             ┌───────────────┴───────────────┐
-             ▼                               ▼
-     [ PostgreSQL ]                  [ AI Layer ]
-  • Normalized Schemas            • LangChain + GPT-4
-  • Indexing & Pooling            • FAISS Vector Store
-  • ACID Transactions             • Computer Vision (YOLO)
-             │                               │
-             └───────────────┬───────────────┘
-                             ▼
-               [ Docker & AWS Deployment ]
-             • AWS EC2, S3, RDS, Lambda
-             • GitHub Actions CI/CD
+src/
+  App.jsx                      # page composition + global motion (reveals, split text, anchor links)
+  main.jsx / entry-server.jsx  # hydrate in the browser / render to string at build time
+  lib/                         # motion (GSAP + Lenis), calendly, site constants
+  components/                  # sections: Hero, About, Work, Services, Experience, …
+  components/coin/             # Coin visual + CoinStage scroll choreography
+  components/ui/               # Split text, Magnetic, Cursor, ScrollProgress
+  data/                        # projects, experience, skills, services, certifications
+scripts/prerender.mjs          # injects rendered HTML, inlines CSS, preloads fonts
 ```
 
----
-
-## 🛠️ Tech Stack
-
-| Domain | Technologies |
-| :--- | :--- |
-| **Frontend** | React 18, Tailwind CSS v3, PostCSS, Custom Vector Icons |
-| **Backend** | Python, FastAPI, Django, Django REST Framework, Pydantic v2, Celery |
-| **Databases** | PostgreSQL, SQLAlchemy 2.0, Alembic, FAISS Vector Index |
-| **AI & ML** | LangChain, OpenAI API (Function Calling), Claude API, YOLOv8, MediaPipe |
-| **Cloud & DevOps** | AWS (EC2, S3, RDS, Lambda), Docker, GitHub Actions CI/CD |
-
----
+To move the coin, add or remove an element with `data-coin-anchor="name"` anywhere on the page — its size and position define where the coin lands. The anchor named `play` makes the coin interactive.
 
 ## 🚀 Getting Started Locally
 
 ### Prerequisites
-- [Node.js](https://nodejs.org/) (v18 or higher recommended)
+- [Node.js](https://nodejs.org/) (v20.19+ or v22+)
 - `npm` or `pnpm`
 
 ### Installation
@@ -91,7 +64,7 @@ Open `http://localhost:5173/` in your browser.
 
 ### Production Build
 ```bash
-# Compile optimized production bundle into dist/
+# Build + prerender into dist/
 npm run build
 
 # Preview production build locally

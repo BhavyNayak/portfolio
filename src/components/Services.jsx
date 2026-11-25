@@ -1,106 +1,90 @@
-import React from 'react';
-import { Layers, Bot, FileSpreadsheet, ScanEye, Cpu, Cloud, ArrowRight, MessageSquareCode } from 'lucide-react';
+import React, { useEffect, useRef } from 'react';
+import { Layers, Bot, FileSpreadsheet, ScanEye, Cpu, Cloud } from 'lucide-react';
 import { servicesData } from '../data/services';
+import { SplitHeading } from './ui/Split';
+import { gsap, ScrollTrigger } from '../lib/motion';
 
-const iconMap = {
-  Layers,
-  Bot,
-  FileSpreadsheet,
-  ScanEye,
-  Cpu,
-  Cloud,
-};
+const ICONS = { Layers, Bot, FileSpreadsheet, ScanEye, Cpu, Cloud };
 
 export default function Services() {
+  const ref = useRef(null);
+
+  useEffect(() => {
+    const mm = gsap.matchMedia(ref);
+    mm.add('(min-width: 1024px)', () => {
+      const cards = gsap.utils.toArray('.svc-card');
+      const last = cards[cards.length - 1];
+      cards.forEach((card, i) => {
+        const offset = 88 + i * 14;
+        // Pin every card at its stacking offset until the last card arrives
+        ScrollTrigger.create({
+          trigger: card,
+          start: `top ${offset}px`,
+          endTrigger: last,
+          end: `top ${88 + (cards.length - 1) * 14}px`,
+          pin: true,
+          pinSpacing: false,
+        });
+        const next = cards[i + 1];
+        if (!next) return;
+        const st = { trigger: next, start: 'top bottom', end: `top ${offset + 14}px`, scrub: true };
+        gsap.to(card.querySelector('.svc-inner'), { scale: 0.94, ease: 'none', scrollTrigger: st });
+        gsap.to(card.querySelector('.svc-dim'), { opacity: 0.6, ease: 'none', scrollTrigger: { ...st } });
+      });
+    });
+    return () => mm.revert();
+  }, []);
+
   return (
-    <section className="py-24 bg-bg-card/30 border-t border-border-subtle relative">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <div className="text-center max-w-3xl mx-auto mb-16">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-mono font-medium mb-3">
-            <MessageSquareCode className="w-3.5 h-3.5" />
-            <span>Commercial &amp; Freelance Services</span>
+    <section id="services" ref={ref} className="relative py-28 sm:py-40" aria-labelledby="services-title">
+      <div className="container-x">
+        <div className="mb-16 flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
+          <div>
+            <p className="eyebrow" data-reveal>Services</p>
+            <SplitHeading id="services-title" text="What I can build for you." accent={['you.']} className="h-section mt-6 max-w-4xl" />
           </div>
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-white tracking-tight">
-            What I Can Build For You
-          </h2>
-          <p className="mt-3 text-text-secondary text-base sm:text-lg font-normal">
-            Whether you need an MVP shipped from scratch, an AI agent connected to your existing database, or complex document generation automation.
-          </p>
+          <div data-coin-anchor="services" aria-hidden="true" className="pointer-events-none hidden aspect-square w-[13vw] max-w-[190px] shrink-0 lg:block" />
         </div>
 
-        {/* 3x2 Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-16">
-          {servicesData.map((service) => {
-            const Icon = iconMap[service.iconName] || Layers;
+        <div className="relative">
+          {servicesData.map((s, i) => {
+            const Icon = ICONS[s.iconName] || Layers;
             return (
-              <div
-                key={service.title}
-                className="group p-6 sm:p-7 rounded-2xl bg-bg-card border border-border-subtle hover:border-accent-blue/40 transition-all duration-300 hover:-translate-y-1 hover:shadow-subtle-card flex flex-col justify-between"
+              <article
+                key={s.title}
+                className="svc-card relative pb-6"
+                style={{ zIndex: i + 1 }}
               >
-                <div>
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="w-10 h-10 rounded-xl bg-bg-primary border border-border-subtle flex items-center justify-center text-accent-blue group-hover:bg-accent-blue group-hover:text-white transition-colors">
-                      <Icon className="w-5 h-5" />
-                    </div>
-                    <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-medium bg-bg-primary text-text-secondary border border-border-subtle">
-                      {service.badge}
-                    </span>
-                  </div>
-
-                  <h3 className="text-lg font-bold text-white tracking-tight mb-2.5 group-hover:text-accent-blue transition-colors">
-                    {service.title}
-                  </h3>
-
-                  <p className="text-xs sm:text-sm text-text-secondary leading-relaxed mb-6 font-normal">
-                    {service.description}
-                  </p>
-                </div>
-
-                <div className="space-y-4 pt-4 border-t border-border-subtle">
-                  <div>
-                    <span className="text-[10px] font-mono uppercase tracking-wider text-text-muted block mb-1">
-                      Deliverables
-                    </span>
-                    <span className="text-xs text-text-secondary block font-medium">
-                      {service.deliverables}
-                    </span>
-                  </div>
-
-                  <div className="flex flex-wrap gap-1">
-                    {service.technologies.map((tech) => (
-                      <span
-                        key={tech}
-                        className="px-2 py-0.5 rounded text-[10px] font-mono bg-bg-primary text-text-muted border border-border-subtle"
-                      >
-                        {tech}
+                <div className="svc-inner relative origin-top overflow-hidden rounded-[28px] border border-line bg-ink-800">
+                  <div className="svc-dim pointer-events-none absolute inset-0 z-10 bg-ink opacity-0" />
+                  <div className="grid grid-cols-1 gap-8 p-6 sm:p-10 lg:grid-cols-12 lg:gap-12">
+                    <div className="flex items-start justify-between lg:col-span-4 lg:flex-col">
+                      <span className="font-display text-6xl font-semibold leading-none tracking-tightest text-outline sm:text-8xl">
+                        {String(i + 1).padStart(2, '0')}
                       </span>
-                    ))}
+                      <span className="grid h-14 w-14 place-items-center rounded-2xl border border-line text-gold">
+                        <Icon className="h-6 w-6" />
+                      </span>
+                    </div>
+                    <div className="lg:col-span-8">
+                      <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-gold">{s.badge}</p>
+                      <h3 className="mt-3 font-display text-3xl font-semibold tracking-tight sm:text-4xl">{s.title}</h3>
+                      <p className="mt-4 max-w-2xl leading-relaxed text-paper-dim">{s.description}</p>
+                      <ul className="mt-6 flex flex-wrap gap-2">
+                        {s.technologies.map((t) => (
+                          <li key={t} className="chip">{t}</li>
+                        ))}
+                      </ul>
+                      <p className="mt-6 border-t border-line pt-5 text-sm text-paper-dim">
+                        <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-paper-mute">Deliverables — </span>
+                        {s.deliverables}
+                      </p>
+                    </div>
                   </div>
                 </div>
-              </div>
+              </article>
             );
           })}
-        </div>
-
-        {/* Bottom CTA Banner */}
-        <div className="p-8 sm:p-10 rounded-2xl bg-gradient-to-r from-bg-card via-bg-primary to-bg-card border border-border-subtle flex flex-col sm:flex-row items-center justify-between gap-6 text-center sm:text-left">
-          <div className="max-w-2xl">
-            <h4 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
-              Have an engineering challenge or project in mind?
-            </h4>
-            <p className="text-sm text-text-secondary mt-1">
-              I am available for full-time engineering roles, contract development, and technical consulting.
-            </p>
-          </div>
-
-          <a
-            href="#contact"
-            className="px-6 py-3.5 rounded-xl bg-accent-blue text-white font-semibold text-sm flex items-center justify-center gap-2 hover:bg-blue-600 transition-all shadow-glow-blue flex-shrink-0"
-          >
-            <span>Let's Discuss Requirements</span>
-            <ArrowRight className="w-4 h-4" />
-          </a>
         </div>
       </div>
     </section>

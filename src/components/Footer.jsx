@@ -1,65 +1,61 @@
-import React from 'react';
-import { ArrowUp, Mail, Heart } from 'lucide-react';
-import { GithubIcon, LinkedinIcon } from './Icons';
+import React, { useEffect, useState } from 'react';
+import { ArrowUp } from 'lucide-react';
+import { NAV_LINKS, SITE } from '../lib/site';
+import { calendlyLinkProps } from '../lib/calendly';
+import { scrollToTarget } from '../lib/motion';
+
+function LocalTime() {
+  const [time, setTime] = useState('');
+  useEffect(() => {
+    const fmt = new Intl.DateTimeFormat('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true, timeZone: 'Asia/Kolkata' });
+    const update = () => setTime(fmt.format(new Date()));
+    update();
+    const id = setInterval(update, 30000);
+    return () => clearInterval(id);
+  }, []);
+  return <span suppressHydrationWarning>{time || '—'}</span>;
+}
 
 export default function Footer() {
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
   return (
-    <footer className="py-12 bg-bg-primary border-t border-border-subtle relative text-xs">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-6 text-center md:text-left">
-        {/* Left: Brand & Attribution */}
-        <div className="space-y-1">
-          <div className="flex items-center justify-center md:justify-start gap-2">
-            <span className="font-mono font-bold text-white tracking-tight">BHAVY NAYAK</span>
-            <span className="text-text-muted">•</span>
-            <span className="text-text-secondary">© 2026 bhavynayak.in</span>
-          </div>
-          <p className="text-text-muted font-mono text-[11px]">
-            Engineered with React, Tailwind CSS v3, and modern web performance standards.
-          </p>
+    <footer className="relative overflow-hidden border-t border-line pt-16">
+      <div className="container-x grid grid-cols-2 gap-10 md:grid-cols-4">
+        <div className="col-span-2">
+          <p className="font-display text-2xl font-semibold tracking-tight">Have an idea? Let's talk.</p>
+          <a {...calendlyLinkProps} className="link-underline mt-3 inline-block text-gold">Book a discovery call →</a>
         </div>
-
-        {/* Center: Social Links */}
-        <div className="flex items-center gap-4 text-text-secondary">
-          <a
-            href="https://github.com/BhavyNayak"
-            target="_blank"
-            rel="noreferrer"
-            className="hover:text-white transition-colors"
-            aria-label="GitHub Profile"
-          >
-            <GithubIcon className="w-4 h-4" />
-          </a>
-          <a
-            href="https://linkedin.com/in/bhavynayak"
-            target="_blank"
-            rel="noreferrer"
-            className="hover:text-white transition-colors"
-            aria-label="LinkedIn Profile"
-          >
-            <LinkedinIcon className="w-4 h-4" />
-          </a>
-          <a
-            href="mailto:nayakbhavy132@gmail.com"
-            className="hover:text-white transition-colors"
-            aria-label="Email Bhavy"
-          >
-            <Mail className="w-4 h-4" />
-          </a>
+        <nav aria-label="Footer">
+          <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-paper-mute">Sitemap</p>
+          <ul className="mt-4 space-y-2 text-sm">
+            {NAV_LINKS.map((l) => (
+              <li key={l.href}><a href={l.href} className="link-underline text-paper-dim hover:text-paper">{l.label}</a></li>
+            ))}
+          </ul>
+        </nav>
+        <div>
+          <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-paper-mute">Elsewhere</p>
+          <ul className="mt-4 space-y-2 text-sm">
+            <li><a href={SITE.linkedin} target="_blank" rel="noreferrer me" className="link-underline text-paper-dim hover:text-paper">LinkedIn</a></li>
+            <li><a href={SITE.github} target="_blank" rel="noreferrer me" className="link-underline text-paper-dim hover:text-paper">GitHub</a></li>
+            <li><a href={SITE.contra} target="_blank" rel="noreferrer me" className="link-underline text-paper-dim hover:text-paper">Contra</a></li>
+            <li><a href={`mailto:${SITE.email}`} className="link-underline text-paper-dim hover:text-paper">Email</a></li>
+          </ul>
         </div>
+      </div>
 
-        {/* Right: Back to Top */}
-        <button
-          onClick={scrollToTop}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-bg-card border border-border-subtle text-text-muted hover:text-white hover:border-accent-blue/50 transition-colors font-mono"
-        >
-          <span>Back to Top</span>
-          <ArrowUp className="w-3.5 h-3.5" />
+      <div className="container-x mt-16 flex flex-wrap items-center justify-between gap-4 font-mono text-[11px] text-paper-mute">
+        <span>© {2026} Bhavy Nayak · bhavynayak.in</span>
+        <span>Ahmedabad · <LocalTime /> IST</span>
+        <button onClick={() => scrollToTarget(0)} className="inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 transition-colors hover:border-gold hover:text-paper">
+          Back to top <ArrowUp className="h-3.5 w-3.5" />
         </button>
       </div>
+
+      <div
+        aria-hidden="true"
+        data-text="Bhavy Nayak"
+        className="pointer-events-none mt-8 select-none whitespace-nowrap text-center font-display font-bold leading-[0.78] tracking-tightest text-paper/[0.06] text-[18.5vw] after:content-[attr(data-text)]"
+      />
     </footer>
   );
 }

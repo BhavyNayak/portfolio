@@ -73,7 +73,7 @@ export const projectsData = [
     tags: ["FastAPI", "React.js", "PostgreSQL", "Tailwind CSS", "JWT Auth", "Docker", "AWS"],
     featured: true,
     github: "https://github.com/BhavyNayak",
-    liveDemo: "https://velocity-demo.bhavynayak.in",
+    liveDemo: null, // velocity-demo.bhavynayak.in does not resolve yet — restore when deployed
     overview: "Velocity is a full-stack project and sprint orchestration platform engineered to handle complex team hierarchies, cross-project dependencies, and live status synchronization. Features a fluid drag-and-drop Kanban board, sprint burndown metrics, customizable issue workflows, granular role-based permissions (Admin, Project Lead, Contributor), and instant activity notifications.",
     whatIBuilt: [
       "Engineered a modular FastAPI REST API following clean onion architecture with dependency injection and repository patterns.",

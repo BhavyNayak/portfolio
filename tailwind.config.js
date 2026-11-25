@@ -1,62 +1,52 @@
 /** @type {import('tailwindcss').Config} */
 export default {
-  content: [
-    "./index.html",
-    "./src/**/*.{js,ts,jsx,tsx}",
-  ],
+  content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   theme: {
     extend: {
       colors: {
-        bg: {
-          primary: '#0f0f0f',
-          card: '#1a1a1a',
-          cardHover: '#222222',
-          subtle: '#141414',
+        ink: {
+          DEFAULT: '#0a0a0b',
+          900: '#0a0a0b',
+          800: '#111113',
+          700: '#17171a',
+          600: '#1f1f23',
         },
-        border: {
-          subtle: '#2a2a2a',
-          hover: '#3a3a3a',
-          accent: '#3b82f6',
+        paper: {
+          DEFAULT: '#efebe3',
+          dim: '#a8a39a',
+          mute: '#8f8a81',
         },
-        accent: {
-          blue: '#3b82f6',
-          purple: '#8b5cf6',
-          emerald: '#10b981',
-          cyan: '#06b6d4',
-          amber: '#f59e0b',
+        gold: {
+          DEFAULT: '#e8b64c',
+          light: '#f7d98b',
+          deep: '#a8771f',
         },
-        text: {
-          primary: '#ffffff',
-          secondary: '#a0a0a0',
-          muted: '#666666',
-        }
+        line: 'rgba(239,235,227,0.10)',
+        // Legacy tokens (Terminal / modal) mapped onto the new palette
+        bg: { primary: '#0a0a0b', card: '#141416', cardHover: '#1b1b1e', subtle: '#111113' },
+        border: { subtle: 'rgba(239,235,227,0.10)', hover: 'rgba(239,235,227,0.2)', accent: '#e8b64c' },
+        accent: { blue: '#e8b64c', purple: '#b9a4ff', emerald: '#7ee0a8', cyan: '#7cd4e8', amber: '#e8b64c' },
+        text: { primary: '#efebe3', secondary: '#a8a39a', muted: '#8f8a81' },
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-        mono: ['JetBrains Mono', 'Fira Code', 'Monaco', 'monospace'],
+        display: ['"Bricolage Grotesque Variable"', 'system-ui', 'sans-serif'],
+        sans: ['"Inter Variable"', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
+        mono: ['"JetBrains Mono Variable"', 'ui-monospace', 'Menlo', 'monospace'],
       },
-      boxShadow: {
-        'glow-blue': '0 0 25px -5px rgba(59, 130, 246, 0.3)',
-        'glow-purple': '0 0 25px -5px rgba(139, 92, 246, 0.3)',
-        'glow-emerald': '0 0 25px -5px rgba(16, 185, 129, 0.3)',
-        'subtle-card': '0 4px 20px -2px rgba(0, 0, 0, 0.5)',
-      },
+      letterSpacing: { tightest: '-0.05em' },
+      transitionTimingFunction: { expo: 'cubic-bezier(0.16, 1, 0.3, 1)' },
       animation: {
-        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-        'fade-in': 'fadeIn 0.5s ease-out forwards',
-        'slide-up': 'slideUp 0.5s ease-out forwards',
+        'fade-in': 'fadeIn 0.4s ease-out forwards',
+        'slide-up': 'slideUp 0.5s cubic-bezier(0.16,1,0.3,1) forwards',
+        marquee: 'marquee 40s linear infinite',
+        'spin-slow': 'spin 18s linear infinite',
       },
       keyframes: {
-        fadeIn: {
-          '0%': { opacity: '0' },
-          '100%': { opacity: '1' },
-        },
-        slideUp: {
-          '0%': { opacity: '0', transform: 'translateY(16px)' },
-          '100%': { opacity: '1', transform: 'translateY(0)' },
-        },
-      }
+        fadeIn: { '0%': { opacity: '0' }, '100%': { opacity: '1' } },
+        slideUp: { '0%': { opacity: '0', transform: 'translateY(24px)' }, '100%': { opacity: '1', transform: 'none' } },
+        marquee: { '0%': { transform: 'translateX(0)' }, '100%': { transform: 'translateX(-50%)' } },
+      },
     },
   },
   plugins: [],
-}
+};

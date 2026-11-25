@@ -1,59 +1,119 @@
 <!doctype html>
-<html lang="en" class="scroll-smooth">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0f0f0f" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <script>
+      (function () {
+        var d = document.documentElement;
+        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          d.classList.add('js-anim');
+          // Safety net: never leave content hidden if the app fails to boot
+          setTimeout(function () { if (!window.__animReady) d.classList.remove('js-anim'); }, 4000);
+        }
+      })();
+    </script>
 
-    <!-- Primary Meta Tags -->
-    <title>Bhavy Nayak | Python Full-Stack Engineer &amp; AI Automation Developer</title>
-    <meta name="title" content="Bhavy Nayak | Python Full-Stack Engineer &amp; AI Automation Developer" />
-    <meta name="description" content="Portfolio of Bhavy Nayak — Python Full-Stack Engineer and AI Automation Developer specializing in FastAPI, PostgreSQL, React, AI/LLM Agents, Computer Vision, and scalable cloud architectures." />
-    <meta name="keywords" content="Bhavy Nayak, Python Developer, FastAPI, React, PostgreSQL, Full-Stack Developer, AI Engineer, LLM Agents, LangChain, Computer Vision, AWS, Docker, Ahmedabad, India" />
+    <title>Bhavy Nayak (Bhavya Nayak) — Python Full-Stack &amp; AI Engineer, Ahmedabad</title>
+    <meta name="description" content="Bhavy Nayak (also searched as Bhavya Nayak) is a Python full-stack engineer and AI automation developer in Ahmedabad, India, building FastAPI backends, React apps, PostgreSQL systems and LLM agents. Book a discovery call." />
     <meta name="author" content="Bhavy Nayak" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <meta name="keywords" content="Bhavy Nayak, Bhavya Nayak, Bhavy, Bhavy Nayak portfolio, Bhavy Nayak Ahmedabad, Python full-stack developer, FastAPI developer, AI automation engineer, LLM agents, LangChain developer India" />
     <link rel="canonical" href="https://bhavynayak.in/" />
+    <meta name="theme-color" content="#0a0a0b" />
+    <meta name="color-scheme" content="dark" />
 
-    <!-- Open Graph / Facebook -->
-    <meta property="og:type" content="website" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="me" href="https://www.linkedin.com/in/bhavynayak" />
+    <link rel="me" href="https://github.com/BhavyNayak" />
+    <link rel="me" href="https://contra.com/bhavy_nayak_steq0ui7/about" />
+    <link rel="dns-prefetch" href="https://assets.calendly.com" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="profile" />
+    <meta property="og:site_name" content="Bhavy Nayak" />
     <meta property="og:url" content="https://bhavynayak.in/" />
-    <meta property="og:title" content="Bhavy Nayak | Python Full-Stack Engineer &amp; AI Automation Developer" />
-    <meta property="og:description" content="Production-ready software, AI-powered applications, and scalable backend systems. Shipped full-stack SaaS &amp; AI Agents." />
-    <meta property="og:image" content="https://bhavynayak.in/favicon.svg" />
+    <meta property="og:title" content="Bhavy Nayak — Python Full-Stack &amp; AI Engineer" />
+    <meta property="og:description" content="Production backends, autonomous AI agents and fast web platforms. Built and sold Fitness365. Based in Ahmedabad, working worldwide." />
+    <meta property="og:image" content="https://bhavynayak.in/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Bhavy Nayak — Python Full-Stack &amp; AI Engineer" />
+    <meta property="og:locale" content="en_IN" />
+    <meta property="profile:first_name" content="Bhavy" />
+    <meta property="profile:last_name" content="Nayak" />
 
     <!-- Twitter -->
-    <meta property="twitter:card" content="summary_large_image" />
-    <meta property="twitter:url" content="https://bhavynayak.in/" />
-    <meta property="twitter:title" content="Bhavy Nayak | Python Full-Stack Engineer &amp; AI Automation Developer" />
-    <meta property="twitter:description" content="Production-ready software, AI-powered applications, and scalable backend systems. Shipped full-stack SaaS &amp; AI Agents." />
-    <meta property="twitter:image" content="https://bhavynayak.in/favicon.svg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Bhavy Nayak — Python Full-Stack &amp; AI Engineer" />
+    <meta name="twitter:description" content="Production backends, autonomous AI agents and fast web platforms. Based in Ahmedabad, India." />
+    <meta name="twitter:image" content="https://bhavynayak.in/og-image.png" />
 
-    <!-- Google Fonts Preconnect -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
-
-    <!-- JSON-LD Structured Data -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "Person",
-        "name": "Bhavy Nayak",
-        "url": "https://bhavynayak.in",
-        "sameAs": [
-          "https://github.com/BhavyNayak",
-          "https://www.linkedin.com/in/bhavynayak"
-        ],
-        "jobTitle": "Python Full-Stack Engineer & AI Automation Developer",
-        "worksFor": {
-          "@type": "Organization",
-          "name": "Independent & Engineering Consulting"
-        },
-        "description": "Python Full-Stack Engineer specializing in FastAPI, PostgreSQL, React, AI/LLM Integration, and Cloud Architecture."
+        "@graph": [
+          {
+            "@type": "Person",
+            "@id": "https://bhavynayak.in/#person",
+            "name": "Bhavy Nayak",
+            "alternateName": ["Bhavya Nayak", "Bhavy", "Bhavy N."],
+            "givenName": "Bhavy",
+            "familyName": "Nayak",
+            "url": "https://bhavynayak.in/",
+            "image": "https://bhavynayak.in/og-image.png",
+            "email": "mailto:nayakbhavy132@gmail.com",
+            "jobTitle": "Python Full-Stack Engineer & AI Automation Developer",
+            "description": "Python full-stack engineer and AI automation developer from Ahmedabad, India, specialising in FastAPI, Django, PostgreSQL, React and LLM agents.",
+            "address": {
+              "@type": "PostalAddress",
+              "addressLocality": "Ahmedabad",
+              "addressRegion": "Gujarat",
+              "addressCountry": "IN"
+            },
+            "nationality": { "@type": "Country", "name": "India" },
+            "alumniOf": {
+              "@type": "CollegeOrUniversity",
+              "name": "L.J. Institute of Engineering and Technology"
+            },
+            "knowsAbout": [
+              "Python", "FastAPI", "Django", "PostgreSQL", "React", "LangChain",
+              "Large Language Models", "AI Agents", "Retrieval-Augmented Generation",
+              "Computer Vision", "AWS", "Docker"
+            ],
+            "sameAs": [
+              "https://www.linkedin.com/in/bhavynayak",
+              "https://github.com/BhavyNayak",
+              "https://contra.com/bhavy_nayak_steq0ui7/about"
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://bhavynayak.in/#website",
+            "url": "https://bhavynayak.in/",
+            "name": "Bhavy Nayak",
+            "alternateName": ["Bhavya Nayak", "bhavynayak.in"],
+            "inLanguage": "en",
+            "publisher": { "@id": "https://bhavynayak.in/#person" }
+          },
+          {
+            "@type": "ProfilePage",
+            "@id": "https://bhavynayak.in/#profile",
+            "url": "https://bhavynayak.in/",
+            "name": "Bhavy Nayak — Python Full-Stack & AI Engineer",
+            "isPartOf": { "@id": "https://bhavynayak.in/#website" },
+            "about": { "@id": "https://bhavynayak.in/#person" },
+            "mainEntity": { "@id": "https://bhavynayak.in/#person" },
+            "dateModified": "2026-11-25"
+          }
+        ]
       }
     </script>
   </head>
-  <body class="bg-bg-primary text-text-primary antialiased selection:bg-accent-blue selection:text-white overflow-x-hidden min-h-screen">
+  <body>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

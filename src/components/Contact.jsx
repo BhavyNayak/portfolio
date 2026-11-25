@@ -1,371 +1,165 @@
 import React, { useState } from 'react';
-import { Mail, Phone, Send, Copy, Check, MessageSquare, ArrowUpRight, Sparkles, Loader2, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { ArrowUpRight, Check, Copy, Loader2, Send, CalendarClock } from 'lucide-react';
 import { GithubIcon, LinkedinIcon } from './Icons';
+import Magnetic from './ui/Magnetic';
+import { SplitHeading } from './ui/Split';
+import { SITE } from '../lib/site';
+import { calendlyLinkProps } from '../lib/calendly';
 
 const WEB3FORMS_ACCESS_KEY = import.meta.env.VITE_WEB3FORMS_ACCESS_KEY || '22ad3992-fb63-4eac-bcb5-820cc363b473';
 
-export default function Contact() {
-  const [copied, setCopied] = useState('');
-  const [formState, setFormState] = useState({ name: '', email: '', subject: '', message: '' });
-  const [submitted, setSubmitted] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [statusMessage, setStatusMessage] = useState({ type: '', text: '' });
+const inputCls =
+  'peer w-full border-0 border-b border-line bg-transparent px-0 pb-3 pt-6 text-paper placeholder-transparent transition-colors focus:border-gold focus:outline-none focus:ring-0';
+const labelCls =
+  'pointer-events-none absolute left-0 top-1 font-mono text-[11px] uppercase tracking-[0.18em] text-paper-mute transition-all peer-placeholder-shown:top-6 peer-placeholder-shown:text-sm peer-placeholder-shown:normal-case peer-placeholder-shown:tracking-normal peer-focus:top-1 peer-focus:text-[11px] peer-focus:uppercase peer-focus:tracking-[0.18em] peer-focus:text-gold';
 
-  const handleCopy = (text, label) => {
-    navigator.clipboard.writeText(text);
-    setCopied(label);
-    setTimeout(() => setCopied(''), 2500);
+export default function Contact() {
+  const [copied, setCopied] = useState(false);
+  const [form, setForm] = useState({ name: '', email: '', subject: '', message: '' });
+  const [status, setStatus] = useState({ type: 'idle', text: '' });
+
+  const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
+
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(SITE.email);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2200);
+    } catch {
+      window.location.href = `mailto:${SITE.email}`;
+    }
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!formState.name.trim() || !formState.email.trim() || !formState.message.trim()) {
-      setStatusMessage({
-        type: 'error',
-        text: 'Please fill out all required fields (Name, Email, and Message).'
-      });
+    if (!form.name.trim() || !form.email.trim() || !form.message.trim()) {
+      setStatus({ type: 'error', text: 'Please fill in your name, email and message.' });
       return;
     }
-
-    setIsSubmitting(true);
-    setStatusMessage({ type: '', text: '' });
-
+    setStatus({ type: 'sending', text: '' });
     try {
-      const formData = new FormData(e.target);
-      formData.set('access_key', WEB3FORMS_ACCESS_KEY);
-      formData.set('from_name', formState.name ? `${formState.name} via Portfolio` : 'Portfolio Contact');
-
-      const customSubject = formState.subject.trim()
-        ? `[Portfolio Inquiry] ${formState.subject.trim()} - from ${formState.name}`
-        : `[Portfolio Inquiry] New message from ${formState.name}`;
-      formData.set('subject', customSubject);
-
-      const response = await fetch('https://api.web3forms.com/submit', {
-        method: 'POST',
-        body: formData
-      });
-
-      const data = await response.json();
-
-      if (response.ok && data.success) {
-        setSubmitted(true);
-        setStatusMessage({
-          type: 'success',
-          text: data.message || 'Thank you! Your message has been sent successfully.'
-        });
-        setFormState({ name: '', email: '', subject: '', message: '' });
+      const data = new FormData(e.target);
+      data.set('access_key', WEB3FORMS_ACCESS_KEY);
+      data.set('from_name', `${form.name} via Portfolio`);
+      data.set(
+        'subject',
+        form.subject.trim()
+          ? `[Portfolio Inquiry] ${form.subject.trim()} - from ${form.name}`
+          : `[Portfolio Inquiry] New message from ${form.name}`
+      );
+      const res = await fetch('https://api.web3forms.com/submit', { method: 'POST', body: data });
+      const json = await res.json();
+      if (res.ok && json.success) {
+        setStatus({ type: 'success', text: 'Message sent. I usually reply within 24 hours.' });
+        setForm({ name: '', email: '', subject: '', message: '' });
       } else {
-        setStatusMessage({
-          type: 'error',
-          text: data.message || 'Unable to submit your message. Please try again or contact me directly via email.'
-        });
+        setStatus({ type: 'error', text: json.message || 'Could not send your message. Please email me directly.' });
       }
-    } catch (error) {
-      console.error('Contact form submission error:', error);
-      setStatusMessage({
-        type: 'error',
-        text: 'A network error occurred. Please verify your connection or reach out directly.'
-      });
-    } finally {
-      setIsSubmitting(false);
+    } catch {
+      setStatus({ type: 'error', text: 'Network error. Please check your connection or email me directly.' });
     }
   };
 
-  const mailtoHref = `mailto:nayakbhavy132@gmail.com?cc=bhavynayak@outlook.com&subject=${encodeURIComponent(
-    formState.subject || 'Opportunity / Project Inquiry for Bhavy Nayak'
-  )}&body=${encodeURIComponent(
-    `Hi Bhavy,\n\nName: ${formState.name}\nEmail: ${formState.email}\n\nMessage:\n${formState.message}`
-  )}`;
-
   return (
-    <section id="contact" className="py-24 bg-bg-card/20 border-t border-border-subtle relative">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <div className="text-center max-w-3xl mx-auto mb-16">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent-blue/10 border border-accent-blue/20 text-accent-blue text-xs font-mono font-medium mb-3">
-            <MessageSquare className="w-3.5 h-3.5" />
-            <span>Initiate Collaboration</span>
-          </div>
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-white tracking-tight">
-            Let's Build Something Together
-          </h2>
-          <p className="mt-3 text-text-secondary text-base sm:text-lg font-normal">
-            Whether you have a full-time engineering opening, an autonomous AI agent to deploy, or a backend system to architect.
-          </p>
+    <section id="contact" className="relative border-t border-line pb-20 pt-28 sm:pt-40" aria-labelledby="contact-title">
+      <div className="container-x">
+        <p className="eyebrow" data-reveal>Contact</p>
+        <SplitHeading
+          id="contact-title"
+          text="Let's build something worth shipping."
+          accent={['shipping.']}
+          className="mt-6 max-w-6xl font-display font-semibold leading-[0.9] tracking-tightest text-[clamp(3rem,9vw,9rem)]"
+        />
+
+        <div className="mt-14 flex flex-col gap-4 sm:flex-row sm:items-center" data-reveal>
+          <Magnetic strength={0.25}>
+            <a {...calendlyLinkProps} className="btn-gold !px-8 !py-5 text-base">
+              <CalendarClock className="h-5 w-5" />
+              <span>Book a discovery call</span>
+              <ArrowUpRight className="h-5 w-5" />
+            </a>
+          </Magnetic>
+          <button onClick={copyEmail} className="btn-ghost !px-6 !py-5 font-mono text-sm" aria-label={`Copy email address ${SITE.email}`}>
+            {copied ? <Check className="h-4 w-4 text-emerald-400" /> : <Copy className="h-4 w-4 text-gold" />}
+            <span>{copied ? 'Copied!' : SITE.email}</span>
+          </button>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
-          {/* Left Column: Direct Info & Channels */}
-          <div className="lg:col-span-5 space-y-6">
-            <div className="p-6 sm:p-8 rounded-2xl bg-bg-card border border-border-subtle shadow-subtle-card space-y-6">
-              <h3 className="text-xl font-bold text-white tracking-tight">
-                Direct Contact Channels
-              </h3>
-              <p className="text-sm text-text-secondary leading-relaxed font-normal">
-                I am an immediate joiner based in Ahmedabad, open for global remote roles and on-site opportunities. I typically respond within 24 hours.
-              </p>
-
-              <div className="space-y-3">
-                {/* Primary Email */}
-                <div className="p-3.5 rounded-xl bg-bg-primary border border-border-subtle flex items-center justify-between gap-3 group">
-                  <div className="flex items-center gap-3 truncate">
-                    <Mail className="w-4 h-4 text-accent-blue flex-shrink-0" />
-                    <div className="truncate">
-                      <span className="text-[10px] font-mono text-text-muted block">Primary Email</span>
-                      <a
-                        href="mailto:nayakbhavy132@gmail.com"
-                        className="text-xs sm:text-sm font-mono text-white hover:text-accent-blue truncate block"
-                      >
-                        nayakbhavy132@gmail.com
-                      </a>
-                    </div>
-                  </div>
-                  <button
-                    onClick={() => handleCopy('nayakbhavy132@gmail.com', 'email1')}
-                    className="p-2 text-text-muted hover:text-white rounded-lg bg-bg-card border border-border-subtle hover:border-accent-blue transition-colors flex-shrink-0"
-                    title="Copy email"
-                  >
-                    {copied === 'email1' ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
-                  </button>
-                </div>
-
-                {/* Secondary Outlook Email */}
-                <div className="p-3.5 rounded-xl bg-bg-primary border border-border-subtle flex items-center justify-between gap-3 group">
-                  <div className="flex items-center gap-3 truncate">
-                    <Mail className="w-4 h-4 text-accent-purple flex-shrink-0" />
-                    <div className="truncate">
-                      <span className="text-[10px] font-mono text-text-muted block">Secondary / Domain</span>
-                      <a
-                        href="mailto:bhavynayak@outlook.com"
-                        className="text-xs sm:text-sm font-mono text-white hover:text-accent-purple truncate block"
-                      >
-                        bhavynayak@outlook.com
-                      </a>
-                    </div>
-                  </div>
-                  <button
-                    onClick={() => handleCopy('bhavynayak@outlook.com', 'email2')}
-                    className="p-2 text-text-muted hover:text-white rounded-lg bg-bg-card border border-border-subtle hover:border-accent-purple transition-colors flex-shrink-0"
-                    title="Copy email"
-                  >
-                    {copied === 'email2' ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
-                  </button>
-                </div>
-
-                {/* Phone */}
-                <div className="p-3.5 rounded-xl bg-bg-primary border border-border-subtle flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-3">
-                    <Phone className="w-4 h-4 text-emerald-400 flex-shrink-0" />
-                    <div>
-                      <span className="text-[10px] font-mono text-text-muted block">Direct Phone</span>
-                      <a
-                        href="tel:+918866238365"
-                        className="text-xs sm:text-sm font-mono text-white hover:text-emerald-400 block"
-                      >
-                        +91 88662 38365
-                      </a>
-                    </div>
-                  </div>
-                  <button
-                    onClick={() => handleCopy('+918866238365', 'phone')}
-                    className="p-2 text-text-muted hover:text-white rounded-lg bg-bg-card border border-border-subtle hover:border-emerald-400 transition-colors flex-shrink-0"
-                    title="Copy phone"
-                  >
-                    {copied === 'phone' ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
-                  </button>
-                </div>
-              </div>
-
-              {/* Social / Profiles */}
-              <div className="pt-4 border-t border-border-subtle">
-                <span className="text-xs font-mono uppercase tracking-wider text-text-muted block mb-3">
-                  Professional Profiles
-                </span>
-                <div className="grid grid-cols-2 gap-2.5">
-                  <a
-                    href="https://www.linkedin.com/in/bhavynayak"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="flex items-center gap-2 p-3 rounded-xl bg-bg-primary border border-border-subtle hover:border-accent-blue/50 text-xs font-medium text-white hover:text-accent-blue transition-colors"
-                  >
-                    <LinkedinIcon className="w-4 h-4 text-accent-blue" />
-                    <span>LinkedIn Profile</span>
-                    <ArrowUpRight className="w-3.5 h-3.5 ml-auto text-text-muted" />
-                  </a>
-
-                  <a
-                    href="https://github.com/BhavyNayak"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="flex items-center gap-2 p-3 rounded-xl bg-bg-primary border border-border-subtle hover:border-accent-blue/50 text-xs font-medium text-white hover:text-accent-blue transition-colors"
-                  >
-                    <GithubIcon className="w-4 h-4" />
-                    <span>GitHub Repos</span>
-                    <ArrowUpRight className="w-3.5 h-3.5 ml-auto text-text-muted" />
-                  </a>
-                </div>
-              </div>
+        <div className="mt-24 grid grid-cols-1 gap-16 lg:grid-cols-12">
+          <div className="space-y-10 lg:col-span-4" data-reveal>
+            <div>
+              <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-paper-mute">Direct</p>
+              <ul className="mt-4 space-y-2 text-lg">
+                <li><a className="link-underline" href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
+                <li><a className="link-underline" href={`mailto:${SITE.emailAlt}`}>{SITE.emailAlt}</a></li>
+                <li><a className="link-underline" href={SITE.phoneHref}>{SITE.phone}</a></li>
+              </ul>
             </div>
+            <div>
+              <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-paper-mute">Profiles</p>
+              <ul className="mt-4 flex gap-3">
+                <li>
+                  <a href={SITE.linkedin} target="_blank" rel="noreferrer me" aria-label="Bhavy Nayak on LinkedIn" className="grid h-12 w-12 place-items-center rounded-full border border-line transition-colors hover:border-gold hover:text-gold">
+                    <LinkedinIcon className="h-4 w-4" />
+                  </a>
+                </li>
+                <li>
+                  <a href={SITE.github} target="_blank" rel="noreferrer me" aria-label="Bhavy Nayak on GitHub" className="grid h-12 w-12 place-items-center rounded-full border border-line transition-colors hover:border-gold hover:text-gold">
+                    <GithubIcon className="h-4 w-4" />
+                  </a>
+                </li>
+              </ul>
+            </div>
+            <p className="text-sm leading-relaxed text-paper-dim">
+              Based in {SITE.location} (IST, GMT+5:30). Open to remote work worldwide and on-site roles. Immediate joiner.
+            </p>
           </div>
 
-          {/* Right Column: Contact Message Form */}
-          <div className="lg:col-span-7">
-            <div className="p-6 sm:p-8 rounded-2xl bg-bg-card border border-border-subtle shadow-subtle-card">
-              <h3 className="text-xl font-bold text-white tracking-tight mb-2">
-                Send a Direct Message
-              </h3>
-              <p className="text-xs sm:text-sm text-text-secondary leading-relaxed mb-6 font-normal">
-                Fill in the form below to reach out directly. You can also send via your native email client with prefilled details.
-              </p>
+          <div className="lg:col-span-8" data-reveal>
+            {status.type === 'success' ? (
+              <div className="flex min-h-[22rem] flex-col items-start justify-center rounded-[28px] border border-line bg-ink-800 p-8 sm:p-12">
+                <span className="grid h-14 w-14 place-items-center rounded-full bg-gold text-ink"><Check className="h-6 w-6" /></span>
+                <p className="mt-6 font-display text-3xl font-semibold tracking-tight">Thank you, it's on its way.</p>
+                <p className="mt-2 text-paper-dim">{status.text}</p>
+                <button onClick={() => setStatus({ type: 'idle', text: '' })} className="btn-ghost mt-8">Send another message</button>
+              </div>
+            ) : (
+              <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-2" noValidate>
+                <input type="hidden" name="access_key" value={WEB3FORMS_ACCESS_KEY} />
+                <input type="checkbox" name="botcheck" className="hidden" style={{ display: 'none' }} tabIndex={-1} autoComplete="off" />
 
-              {submitted ? (
-                <div className="p-8 sm:p-10 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-center space-y-4 animate-fade-in">
-                  <div className="w-14 h-14 rounded-full bg-emerald-500/20 text-emerald-400 mx-auto flex items-center justify-center ring-8 ring-emerald-500/10">
-                    <CheckCircle2 className="w-7 h-7" />
-                  </div>
-                  <div className="space-y-1.5">
-                    <h4 className="text-xl font-bold text-white tracking-tight">
-                      Message Sent Successfully!
-                    </h4>
-                    <p className="text-xs sm:text-sm text-text-secondary max-w-md mx-auto leading-relaxed">
-                      Thank you! Your message has been sent directly to Bhavy's inbox. I typically review inquiries and respond within 24 hours.
-                    </p>
-                  </div>
-                  <div className="flex flex-wrap items-center justify-center gap-3 pt-3">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSubmitted(false);
-                        setStatusMessage({ type: '', text: '' });
-                      }}
-                      className="px-5 py-2.5 rounded-xl bg-accent-blue text-white text-xs font-semibold hover:bg-blue-600 transition-colors inline-flex items-center gap-2 shadow-glow-blue"
-                    >
-                      <Send className="w-3.5 h-3.5" />
-                      <span>Send Another Message</span>
-                    </button>
-                    <a
-                      href={mailtoHref}
-                      className="px-4 py-2.5 rounded-xl bg-bg-primary border border-border-subtle text-xs text-text-secondary hover:text-white inline-flex items-center gap-1.5 transition-colors"
-                    >
-                      <span>Also Open in Email App</span>
-                      <ArrowUpRight className="w-3.5 h-3.5 text-text-muted" />
-                    </a>
-                  </div>
+                <div className="relative">
+                  <input id="cf-name" name="name" required placeholder="Your name" value={form.name} onChange={set('name')} className={inputCls} autoComplete="name" />
+                  <label htmlFor="cf-name" className={labelCls}>Your name *</label>
                 </div>
-              ) : (
-                <form onSubmit={handleSubmit} className="space-y-4">
-                  {/* Web3Forms required hidden key and honeypot for spam prevention */}
-                  <input type="hidden" name="access_key" value={WEB3FORMS_ACCESS_KEY} />
-                  <input
-                    type="checkbox"
-                    name="botcheck"
-                    className="hidden"
-                    style={{ display: 'none' }}
-                    tabIndex={-1}
-                    autoComplete="off"
-                  />
+                <div className="relative">
+                  <input id="cf-email" type="email" name="email" required placeholder="Email" value={form.email} onChange={set('email')} className={inputCls} autoComplete="email" />
+                  <label htmlFor="cf-email" className={labelCls}>Email *</label>
+                </div>
+                <div className="relative sm:col-span-2">
+                  <input id="cf-subject" name="subject" placeholder="Subject" value={form.subject} onChange={set('subject')} className={inputCls} />
+                  <label htmlFor="cf-subject" className={labelCls}>Project / role</label>
+                </div>
+                <div className="relative sm:col-span-2">
+                  <textarea id="cf-message" name="message" required rows={5} placeholder="Message" value={form.message} onChange={set('message')} className={`${inputCls} resize-none`} />
+                  <label htmlFor="cf-message" className={labelCls}>Tell me about it *</label>
+                </div>
 
-                  {statusMessage.type === 'error' && (
-                    <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 flex items-start gap-3 text-rose-300 text-xs animate-fade-in">
-                      <AlertCircle className="w-4 h-4 text-rose-400 flex-shrink-0 mt-0.5" />
-                      <div className="flex-1">
-                        <span className="font-semibold block text-rose-200">Unable to send message</span>
-                        <span>{statusMessage.text}</span>
-                      </div>
-                    </div>
-                  )}
+                {status.type === 'error' && (
+                  <p role="alert" className="text-sm text-rose-300 sm:col-span-2">{status.text}</p>
+                )}
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label className="text-xs font-mono text-text-muted block mb-1.5">
-                        Your Name *
-                      </label>
-                      <input
-                        type="text"
-                        name="name"
-                        required
-                        placeholder="Alex Morgan"
-                        value={formState.name}
-                        onChange={(e) => setFormState({ ...formState, name: e.target.value })}
-                        className="w-full px-4 py-2.5 rounded-xl bg-bg-primary border border-border-subtle focus:border-accent-blue focus:outline-none text-xs sm:text-sm text-white placeholder-text-muted transition-colors"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="text-xs font-mono text-text-muted block mb-1.5">
-                        Your Email *
-                      </label>
-                      <input
-                        type="email"
-                        name="email"
-                        required
-                        placeholder="alex@company.com"
-                        value={formState.email}
-                        onChange={(e) => setFormState({ ...formState, email: e.target.value })}
-                        className="w-full px-4 py-2.5 rounded-xl bg-bg-primary border border-border-subtle focus:border-accent-blue focus:outline-none text-xs sm:text-sm text-white placeholder-text-muted transition-colors"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="text-xs font-mono text-text-muted block mb-1.5">
-                      Subject / Role Title
-                    </label>
-                    <input
-                      type="text"
-                      name="subject"
-                      placeholder="Python Full-Stack Opening / AI Agent Project"
-                      value={formState.subject}
-                      onChange={(e) => setFormState({ ...formState, subject: e.target.value })}
-                      className="w-full px-4 py-2.5 rounded-xl bg-bg-primary border border-border-subtle focus:border-accent-blue focus:outline-none text-xs sm:text-sm text-white placeholder-text-muted transition-colors"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="text-xs font-mono text-text-muted block mb-1.5">
-                      Project Details / Message *
-                    </label>
-                    <textarea
-                      name="message"
-                      required
-                      rows={5}
-                      placeholder="Tell me about the engineering requirements, team, tech stack, or problem you are solving..."
-                      value={formState.message}
-                      onChange={(e) => setFormState({ ...formState, message: e.target.value })}
-                      className="w-full px-4 py-2.5 rounded-xl bg-bg-primary border border-border-subtle focus:border-accent-blue focus:outline-none text-xs sm:text-sm text-white placeholder-text-muted resize-none transition-colors"
-                    />
-                  </div>
-
-                  <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4">
-                    <button
-                      type="submit"
-                      disabled={isSubmitting}
-                      className="w-full sm:w-auto px-7 py-3 rounded-xl bg-accent-blue text-white text-xs font-semibold hover:bg-blue-600 transition-all flex items-center justify-center gap-2 shadow-glow-blue disabled:opacity-60 disabled:cursor-not-allowed"
-                    >
-                      {isSubmitting ? (
-                        <>
-                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                          <span>Sending Message...</span>
-                        </>
-                      ) : (
-                        <>
-                          <span>Send Message</span>
-                          <Send className="w-3.5 h-3.5" />
-                        </>
-                      )}
-                    </button>
-
-                    <a
-                      href={mailtoHref}
-                      className="text-xs font-mono text-text-muted hover:text-accent-blue transition-colors inline-flex items-center gap-1"
-                    >
-                      <span>Or send via native email client</span>
-                      <ArrowUpRight className="w-3 h-3" />
-                    </a>
-                  </div>
-                </form>
-              )}
-            </div>
+                <div className="sm:col-span-2">
+                  <button type="submit" disabled={status.type === 'sending'} className="btn-ghost !px-8 !py-4 disabled:opacity-60">
+                    {status.type === 'sending' ? (
+                      <><Loader2 className="h-4 w-4 animate-spin" /><span>Sending…</span></>
+                    ) : (
+                      <><span>Send message</span><Send className="h-4 w-4 text-gold" /></>
+                    )}
+                  </button>
+                </div>
+              </form>
+            )}
           </div>
         </div>
       </div>

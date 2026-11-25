@@ -1,118 +1,75 @@
-import React from 'react';
-import { Briefcase, Calendar, MapPin, GraduationCap, CheckCircle2, Building2 } from 'lucide-react';
-import { experienceData, educationData } from '../data/experience';
+import React, { useEffect, useRef } from 'react';
+import { experienceData } from '../data/experience';
+import { SplitHeading } from './ui/Split';
+import { gsap } from '../lib/motion';
 
 export default function Experience() {
+  const ref = useRef(null);
+
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        '.xp-line',
+        { scaleY: 0 },
+        { scaleY: 1, ease: 'none', scrollTrigger: { trigger: '.xp-list', start: 'top 70%', end: 'bottom 70%', scrub: true } }
+      );
+      gsap.utils.toArray('.xp-dot').forEach((dot) => {
+        gsap.fromTo(dot, { scale: 0.4, backgroundColor: '#2a2a2e' }, {
+          scale: 1,
+          backgroundColor: '#e8b64c',
+          duration: 0.4,
+          scrollTrigger: { trigger: dot, start: 'top 70%', toggleActions: 'play none none reverse' },
+        });
+      });
+    }, ref);
+    return () => ctx.revert();
+  }, []);
+
   return (
-    <section id="experience" className="py-24 relative border-t border-border-subtle">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <div className="text-center max-w-3xl mx-auto mb-16">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent-blue/10 border border-accent-blue/20 text-accent-blue text-xs font-mono font-medium mb-3">
-            <Briefcase className="w-3.5 h-3.5" />
-            <span>Career History</span>
+    <section id="experience" ref={ref} className="relative border-t border-line py-28 sm:py-40" aria-labelledby="xp-title">
+      <div className="container-x grid grid-cols-1 gap-12 lg:grid-cols-12">
+        <div className="lg:col-span-4">
+          <div className="lg:sticky lg:top-28">
+            <p className="eyebrow" data-reveal>Experience</p>
+            <SplitHeading id="xp-title" text="Where I've shipped." className="h-section mt-6" />
+            <p data-reveal className="mt-6 max-w-sm text-paper-dim">
+              Enterprise AI backends, ERP systems and independent products, all used by real teams and paying customers.
+            </p>
           </div>
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-white tracking-tight">
-            Work Experience
-          </h2>
-          <p className="mt-3 text-text-secondary text-base sm:text-lg font-normal">
-            Building production systems, autonomous AI agents, and real business software.
-          </p>
         </div>
 
-        {/* Timeline */}
-        <div className="relative border-l border-border-subtle ml-4 sm:ml-8 pl-6 sm:pl-10 space-y-12">
-          {experienceData.map((exp, idx) => (
-            <div key={idx} className="relative group">
-              {/* Timeline Marker Node */}
-              <div className="absolute -left-[31px] sm:-left-[47px] top-1.5 w-4 h-4 rounded-full bg-bg-primary border-2 border-accent-blue group-hover:bg-accent-blue group-hover:scale-125 transition-all duration-300"></div>
-
-              {/* Experience Card */}
-              <div className="p-6 sm:p-8 rounded-2xl bg-bg-card border border-border-subtle hover:border-accent-blue/40 transition-all duration-300 hover:shadow-subtle-card">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
-                  <div>
-                    <span className="text-sm font-bold text-accent-blue tracking-tight">
-                      {exp.company}
-                    </span>
-                    <h3 className="text-xl font-extrabold text-white tracking-tight mt-0.5">
-                      {exp.role}
-                    </h3>
-                  </div>
-
-                  <div className="flex flex-col sm:items-end text-xs font-mono text-text-muted">
-                    <span className="text-white font-medium">{exp.period}</span>
-                    <span>{exp.duration} • {exp.type}</span>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-1.5 text-xs text-text-muted font-mono mb-4">
-                  <MapPin className="w-3.5 h-3.5 text-text-secondary" />
-                  <span>{exp.location}</span>
-                </div>
-
-                <p className="text-sm text-text-secondary leading-relaxed mb-6 font-normal">
-                  {exp.description}
+        <ol className="xp-list relative lg:col-span-8">
+          <span className="absolute bottom-0 left-[7px] top-2 w-px bg-line" aria-hidden="true" />
+          <span className="xp-line absolute bottom-0 left-[7px] top-2 w-px origin-top bg-gold" aria-hidden="true" />
+          {experienceData.map((job) => (
+            <li key={job.company} className="relative pb-16 pl-10 last:pb-0 sm:pl-14">
+              <span className="xp-dot absolute left-0 top-2 h-[15px] w-[15px] rounded-full border-4 border-ink bg-gold" aria-hidden="true" />
+              <div data-reveal>
+                <p className="font-mono text-xs text-gold">
+                  {job.period} <span className="text-paper-mute">· {job.duration} · {job.type}</span>
                 </p>
-
-                {/* Bullet Points */}
-                <ul className="space-y-2.5 mb-6">
-                  {exp.highlights.map((point, i) => (
-                    <li key={i} className="flex items-start gap-2.5 text-xs sm:text-sm text-text-secondary">
-                      <span className="w-1.5 h-1.5 rounded-full bg-accent-blue mt-2 flex-shrink-0"></span>
-                      <span className="leading-relaxed">{point}</span>
+                <h3 className="mt-3 font-display text-2xl font-semibold tracking-tight sm:text-3xl">{job.role}</h3>
+                <p className="mt-1 text-paper-dim">
+                  {job.company} <span className="text-paper-mute">— {job.location}</span>
+                </p>
+                <p className="mt-5 leading-relaxed text-paper">{job.description}</p>
+                <ul className="mt-5 space-y-2.5">
+                  {job.highlights.map((h, i) => (
+                    <li key={i} className="flex gap-3 text-sm leading-relaxed text-paper-dim">
+                      <span className="mt-[9px] h-px w-3 shrink-0 bg-gold" aria-hidden="true" />
+                      <span>{h}</span>
                     </li>
                   ))}
                 </ul>
-
-                {/* Skills tags */}
-                <div className="flex flex-wrap gap-1.5 pt-4 border-t border-border-subtle">
-                  {exp.skills.map((skill) => (
-                    <span
-                      key={skill}
-                      className="px-2.5 py-0.5 rounded-md text-[11px] font-mono bg-bg-primary border border-border-subtle text-text-muted"
-                    >
-                      {skill}
-                    </span>
+                <ul className="mt-6 flex flex-wrap gap-1.5">
+                  {job.skills.map((s) => (
+                    <li key={s} className="chip">{s}</li>
                   ))}
-                </div>
+                </ul>
               </div>
-            </div>
+            </li>
           ))}
-
-          {/* Education Block in Timeline */}
-          <div className="relative group">
-            {/* Timeline Marker Node */}
-            <div className="absolute -left-[31px] sm:-left-[47px] top-1.5 w-4 h-4 rounded-full bg-bg-primary border-2 border-accent-purple group-hover:bg-accent-purple group-hover:scale-125 transition-all duration-300"></div>
-
-            <div className="p-6 sm:p-8 rounded-2xl bg-bg-card border border-border-subtle hover:border-accent-purple/40 transition-all duration-300">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
-                <div>
-                  <span className="text-sm font-bold text-accent-purple tracking-tight flex items-center gap-2">
-                    <GraduationCap className="w-4 h-4" />
-                    <span>{educationData.institution}</span>
-                  </span>
-                  <h3 className="text-xl font-bold text-white tracking-tight mt-0.5">
-                    {educationData.degree}
-                  </h3>
-                </div>
-
-                <div className="text-xs font-mono text-text-muted sm:text-right">
-                  <span className="text-white font-medium">{educationData.period}</span>
-                  <div>{educationData.location}</div>
-                </div>
-              </div>
-
-              <div className="space-y-1.5 mt-4 text-xs sm:text-sm text-text-secondary">
-                {educationData.highlights.map((h, i) => (
-                  <div key={i} className="flex items-center gap-2">
-                    <span className="w-1.5 h-1.5 rounded-full bg-accent-purple"></span>
-                    <span>{h}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
+        </ol>
       </div>
     </section>
   );

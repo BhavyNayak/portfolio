@@ -21,7 +21,7 @@ export default function Terminal({ isOpen, onClose }) {
   }, [isOpen]);
 
   useEffect(() => {
-    terminalEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    terminalEndRef.current?.scrollIntoView({ block: "nearest" });
   }, [history]);
 
   if (!isOpen) return null;
@@ -185,7 +185,7 @@ Key Outcome: Solved daily administrative chaos; successfully packaged and sold
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 md:p-12">
+    <div className="fixed inset-0 z-[80] flex items-center justify-center p-4 sm:p-6 md:p-12" role="dialog" aria-modal="true" aria-label="Developer terminal">
       {/* Backdrop */}
       <div
         className="fixed inset-0 bg-black/75 backdrop-blur-sm"
@@ -214,6 +214,7 @@ Key Outcome: Solved daily administrative chaos; successfully packaged and sold
 
         {/* Terminal Body */}
         <div
+          data-lenis-prevent
           className="flex-1 p-4 overflow-y-auto space-y-2 text-[#cccccc]"
           onClick={() => inputRef.current?.focus()}
         >

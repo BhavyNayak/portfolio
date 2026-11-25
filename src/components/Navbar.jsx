@@ -1,163 +1,144 @@
-import React, { useState, useEffect } from 'react';
-import { Menu, X, Terminal as TerminalIcon, FileText, ArrowUpRight } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { ArrowUpRight, Terminal as TerminalIcon } from 'lucide-react';
+import { NAV_LINKS, SITE } from '../lib/site';
+import { calendlyLinkProps } from '../lib/calendly';
+import { gsap, ScrollTrigger, lockScroll, prefersReducedMotion } from '../lib/motion';
+import Magnetic from './ui/Magnetic';
 
 export default function Navbar({ onOpenTerminal }) {
+  const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState('home');
+  const barRef = useRef(null);
+  const menuRef = useRef(null);
 
+  // Hide on scroll down, reveal on scroll up
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
-
-      const sections = ['home', 'projects', 'architecture', 'skills', 'experience', 'about', 'contact'];
-      const scrollPos = window.scrollY + 200;
-
-      for (const section of sections) {
-        const el = document.getElementById(section);
-        if (el) {
-          const top = el.offsetTop;
-          const height = el.offsetHeight;
-          if (scrollPos >= top && scrollPos < top + height) {
-            setActiveSection(section);
-            break;
-          }
-        }
-      }
-    };
-
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    const bar = barRef.current;
+    const st = ScrollTrigger.create({
+      start: 0,
+      end: 'max',
+      onUpdate: (self) => {
+        const y = self.scroll();
+        setScrolled(y > 40);
+        const hide = self.direction === 1 && y > 300;
+        gsap.to(bar, { yPercent: hide ? -130 : 0, duration: 0.5, ease: 'power3.out', overwrite: true });
+      },
+    });
+    return () => st.kill();
   }, []);
 
-  const navLinks = [
-    { name: 'Work', href: '#projects' },
-    { name: 'Architecture', href: '#architecture' },
-    { name: 'Skills', href: '#skills' },
-    { name: 'Certifications', href: '#certifications' },
-    { name: 'Experience', href: '#experience' },
-    { name: 'About', href: '#about' },
-    { name: 'Contact', href: '#contact' },
-  ];
+  // Mobile menu animation
+  useEffect(() => {
+    lockScroll(open);
+    const menu = menuRef.current;
+    if (!menu || !open || prefersReducedMotion()) return;
+    const ctx = gsap.context(() => {
+      gsap.fromTo(menu, { clipPath: 'circle(0% at 100% 0%)' }, { clipPath: 'circle(150% at 100% 0%)', duration: 0.8, ease: 'expo.out' });
+      gsap.fromTo('.m-link', { yPercent: 110 }, { yPercent: 0, duration: 0.9, stagger: 0.06, ease: 'expo.out', delay: 0.1 });
+    }, menu);
+    return () => ctx.revert();
+  }, [open]);
+
+  useEffect(() => {
+    const onKey = (e) => e.key === 'Escape' && setOpen(false);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   return (
-    <header className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-      scrolled 
-        ? 'glass-nav border-b border-border-subtle py-3.5 shadow-subtle-card' 
-        : 'bg-transparent py-5'
-    }`}>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
-        {/* Brand */}
-        <a href="#home" className="group flex items-center gap-3">
-          <div className="w-9 h-9 rounded-lg bg-bg-card border border-border-subtle flex items-center justify-center font-mono font-bold text-accent-blue group-hover:border-accent-blue transition-colors">
-            BN
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="font-bold tracking-tight text-white text-base sm:text-lg group-hover:text-accent-blue transition-colors">
-                BHAVY NAYAK
+    <>
+      <header ref={barRef} className="fixed inset-x-0 top-0 z-50 pt-3 sm:pt-4">
+        <div className="container-x">
+          <nav
+            aria-label="Primary"
+            className={`flex items-center justify-between rounded-full border px-3 py-2 transition-all duration-500 sm:px-4 ${
+              scrolled ? 'border-line bg-ink/70 backdrop-blur-xl' : 'border-transparent bg-transparent'
+            }`}
+          >
+            <a href="#home" className="group flex items-center gap-2.5">
+              <span className="grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-gold-light to-gold-deep font-display text-sm font-extrabold tracking-tight text-ink shadow-[inset_0_1px_0_rgba(255,255,255,.5)] transition-transform duration-500 group-hover:rotate-[360deg]" aria-hidden="true">
+                BN
               </span>
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                Available
-              </span>
-            </div>
-            <span className="text-[11px] text-text-muted hidden sm:block font-mono">
-              Python Full-Stack &amp; AI Engineer
-            </span>
-          </div>
-        </a>
-
-        {/* Desktop Nav Links */}
-        <nav className="hidden md:flex items-center gap-1 bg-bg-card/60 p-1.5 rounded-full border border-border-subtle/80 backdrop-blur-md">
-          {navLinks.map((link) => {
-            const isActive = activeSection === link.href.substring(1);
-            return (
-              <a
-                key={link.name}
-                href={link.href}
-                className={`px-3.5 py-1.5 text-xs font-medium rounded-full transition-all duration-200 ${
-                  isActive
-                    ? 'bg-accent-blue text-white shadow-sm'
-                    : 'text-text-secondary hover:text-white hover:bg-white/5'
-                }`}
-              >
-                {link.name}
-              </a>
-            );
-          })}
-        </nav>
-
-        {/* Action Buttons */}
-        <div className="hidden lg:flex items-center gap-3">
-          {/* Terminal Toggle Button */}
-          <button
-            onClick={onOpenTerminal}
-            aria-label="Open Interactive Terminal"
-            title="Interactive CLI Terminal"
-            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono text-text-secondary hover:text-accent-blue bg-bg-card border border-border-subtle rounded-lg hover:border-accent-blue/50 transition-colors"
-          >
-            <TerminalIcon className="w-3.5 h-3.5 text-accent-blue" />
-            <span>CLI</span>
-          </button>
-
-          {/* Resume CTA */}
-          <a
-            href="#contact"
-            className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg bg-accent-blue text-white hover:bg-blue-600 transition-all shadow-sm hover:shadow-glow-blue"
-          >
-            <span>Let's Talk</span>
-            <ArrowUpRight className="w-3.5 h-3.5" />
-          </a>
-        </div>
-
-        {/* Mobile Hamburger Button */}
-        <div className="flex items-center gap-2 md:hidden">
-          <button
-            onClick={onOpenTerminal}
-            aria-label="Open CLI Terminal"
-            className="p-2 rounded-lg bg-bg-card border border-border-subtle text-accent-blue"
-          >
-            <TerminalIcon className="w-4 h-4" />
-          </button>
-
-          <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            aria-label="Toggle navigation menu"
-            className="p-2 rounded-lg bg-bg-card border border-border-subtle text-text-primary hover:text-accent-blue"
-          >
-            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-          </button>
-        </div>
-      </div>
-
-      {/* Mobile Drawer */}
-      {mobileMenuOpen && (
-        <div className="md:hidden glass-nav border-b border-border-subtle px-4 pt-3 pb-6 space-y-3 animate-fade-in">
-          <div className="flex flex-col space-y-1">
-            {navLinks.map((link) => (
-              <a
-                key={link.name}
-                href={link.href}
-                onClick={() => setMobileMenuOpen(false)}
-                className="px-4 py-2.5 text-sm font-medium text-text-secondary hover:text-white hover:bg-white/5 rounded-lg transition-colors"
-              >
-                {link.name}
-              </a>
-            ))}
-          </div>
-          <div className="pt-3 border-t border-border-subtle flex flex-col gap-2">
-            <a
-              href="#contact"
-              onClick={() => setMobileMenuOpen(false)}
-              className="w-full py-2.5 px-4 rounded-lg bg-accent-blue text-white text-sm font-medium text-center flex items-center justify-center gap-2"
-            >
-              <span>Let's Talk</span>
-              <ArrowUpRight className="w-4 h-4" />
+              <span className="sr-only font-display text-lg font-semibold tracking-tight sm:not-sr-only">Bhavy Nayak</span>
             </a>
+
+            <ul className="hidden items-center gap-1 lg:flex">
+              {NAV_LINKS.map((l) => (
+                <li key={l.href}>
+                  <a
+                    href={l.href}
+                    className="rounded-full px-4 py-2 text-sm text-paper-dim transition-colors hover:bg-paper/5 hover:text-paper"
+                  >
+                    {l.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+
+            <div className="flex items-center gap-2">
+              <button
+                onClick={onOpenTerminal}
+                className="hidden h-10 items-center gap-2 rounded-full border border-line px-3 font-mono text-[11px] text-paper-dim transition-colors hover:border-gold/50 hover:text-paper md:flex"
+                aria-label="Ctrl K — open developer terminal"
+              >
+                <TerminalIcon className="h-3.5 w-3.5 text-gold" />
+                <kbd className="font-mono">Ctrl K</kbd>
+              </button>
+              <Magnetic className="hidden sm:inline-block">
+                <a {...calendlyLinkProps} className="btn-gold !py-2.5 !px-5">
+                  <span>Book a call</span>
+                  <ArrowUpRight className="h-4 w-4" />
+                </a>
+              </Magnetic>
+              <button
+                onClick={() => setOpen((v) => !v)}
+                className="relative grid h-10 w-10 place-items-center rounded-full border border-line lg:hidden"
+                aria-label={open ? 'Close menu' : 'Open menu'}
+                aria-expanded={open}
+                aria-controls="mobile-menu"
+              >
+                <span className={`absolute h-px w-4 bg-paper transition-transform duration-300 ${open ? 'rotate-45' : '-translate-y-[4px]'}`} />
+                <span className={`absolute h-px w-4 bg-paper transition-transform duration-300 ${open ? '-rotate-45' : 'translate-y-[4px]'}`} />
+              </button>
+            </div>
+          </nav>
+        </div>
+      </header>
+
+      {open && (
+        <div
+          id="mobile-menu"
+          ref={menuRef}
+          className="fixed inset-0 z-[45] flex flex-col justify-between bg-ink-800 px-6 pb-10 pt-28 lg:hidden"
+        >
+          <ul className="space-y-1">
+            {NAV_LINKS.map((l, i) => (
+              <li key={l.href} className="overflow-hidden">
+                <a
+                  href={l.href}
+                  onClick={() => setOpen(false)}
+                  className="m-link flex items-baseline gap-4 font-display text-[13vw] font-semibold leading-[1.05] tracking-tightest"
+                >
+                  <span className="font-mono text-xs text-gold">0{i + 1}</span>
+                  {l.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+          <div className="space-y-4">
+            <a {...calendlyLinkProps} onClick={(e) => { setOpen(false); calendlyLinkProps.onClick(e); }} className="btn-gold w-full">
+              <span>Book a discovery call</span>
+              <ArrowUpRight className="h-4 w-4" />
+            </a>
+            <div className="flex justify-between font-mono text-xs text-paper-dim">
+              <a href={SITE.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
+              <a href={SITE.github} target="_blank" rel="noreferrer">GitHub</a>
+              <a href={SITE.contra} target="_blank" rel="noreferrer">Contra</a>
+              <a href={`mailto:${SITE.email}`}>Email</a>
+            </div>
           </div>
         </div>
       )}
-    </header>
+    </>
   );
 }
