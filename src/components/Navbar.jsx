@@ -48,6 +48,8 @@ export default function Navbar({ onOpenTerminal }) {
   return (
     <>
       <header ref={barRef} className="fixed inset-x-0 top-0 z-50 pt-3 sm:pt-4">
+        {/* Soft fade so content never shows through above the floating nav */}
+        <div aria-hidden="true" className={`pointer-events-none absolute inset-x-0 top-0 -z-10 h-28 bg-gradient-to-b from-ink via-ink/80 to-transparent transition-opacity duration-500 ${scrolled ? 'opacity-100' : 'opacity-0'}`} />
         <div className="container-x">
           <nav
             aria-label="Primary"

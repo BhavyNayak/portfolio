@@ -108,6 +108,11 @@ export default function Contact() {
                     <GithubIcon className="h-4 w-4" />
                   </a>
                 </li>
+                <li>
+                  <a href={SITE.contra} target="_blank" rel="noreferrer me" className="flex h-12 items-center rounded-full border border-line px-5 text-sm font-medium transition-colors hover:border-gold hover:text-gold">
+                    Contra
+                  </a>
+                </li>
               </ul>
             </div>
             <p className="text-sm leading-relaxed text-paper-dim">

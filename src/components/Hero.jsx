@@ -50,7 +50,7 @@ export default function Hero() {
         </div>
 
         <div className="relative flex flex-1 flex-col justify-center py-8 lg:py-4">
-          <h1 className="hero-name font-display font-bold leading-[0.9] tracking-tightest text-[clamp(5rem,25vw,10rem)] lg:text-[clamp(8rem,16.5vw,16rem)]">
+          <h1 className="hero-name relative font-display font-bold leading-[0.9] tracking-tightest text-[clamp(5rem,25vw,10rem)] lg:text-[clamp(8rem,16.5vw,16rem)]">
             <span className="hero-line-1 block">
               <SplitChars text="Bhavy" />
             </span>{' '}
@@ -58,14 +58,16 @@ export default function Hero() {
               <SplitChars text="Nayak" offset={5} />
               <span className="split-line"><span className="char text-gold" style={{ '--i': 10 }}>.</span></span>
             </span>
+            {/* Desktop coin anchor: vertically centred on the first line, in the space beside "Bhavy" */}
+            <span
+              data-coin-anchor="hero"
+              aria-hidden="true"
+              className="pointer-events-none absolute right-[2%] hidden aspect-square w-[min(14vw,13rem)] lg:block"
+              style={{ top: 'calc((clamp(8rem, 16.5vw, 16rem) * 0.9 - min(14vw, 13rem)) / 2)' }}
+            />
           </h1>
 
           {/* Coin anchors (desktop / mobile) */}
-          <div
-            data-coin-anchor="hero"
-            aria-hidden="true"
-            className="pointer-events-none absolute right-[3%] top-[-4%] hidden aspect-square w-[22vw] max-w-[320px] lg:block"
-          />
           <div
             data-coin-anchor="hero"
             aria-hidden="true"

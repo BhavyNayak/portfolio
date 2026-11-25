@@ -15,6 +15,8 @@ import Footer from './components/Footer';
 import CoinStage from './components/coin/CoinStage';
 import Cursor from './components/ui/Cursor';
 import ScrollProgress from './components/ui/ScrollProgress';
+import Backdrop from './components/ui/Backdrop';
+import BookingModal from './components/BookingModal';
 import { gsap, ScrollTrigger, initSmoothScroll, scrollToTarget } from './lib/motion';
 
 const Terminal = lazy(() => import('./components/Terminal'));
@@ -101,6 +103,7 @@ export default function App() {
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[90] focus:rounded-full focus:bg-gold focus:px-4 focus:py-2 focus:text-ink">
         Skip to content
       </a>
+      <Backdrop />
       <ScrollProgress />
       <Navbar onOpenTerminal={() => setTerminalOpen(true)} />
       <main id="main">
@@ -120,6 +123,7 @@ export default function App() {
       <CoinStage />
       <Cursor />
       <div className="grain" aria-hidden="true" />
+      <BookingModal />
       {terminalOpen && (
         <Suspense fallback={null}>
           <Terminal isOpen onClose={() => setTerminalOpen(false)} />
