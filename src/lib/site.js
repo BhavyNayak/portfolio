@@ -10,6 +10,8 @@ export const SITE = {
   linkedin: 'https://www.linkedin.com/in/bhavynayak',
   github: 'https://github.com/BhavyNayak',
   contra: 'https://contra.com/bhavy_nayak_steq0ui7/about',
+  company: 'KalkiDynamics',
+  companyUrl: 'https://www.kalkidynamics.com',
   calendly: 'https://calendly.com/nayakbhavy132/project-discovery-consultation-call',
 };
 

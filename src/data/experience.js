@@ -34,13 +34,14 @@ export const experienceData = [
     skills: ["Python", "Django", "Django REST Framework", "PostgreSQL", "SQL", "ERP Systems", "Git"]
   },
   {
-    company: "Independent Product Development & Freelance",
-    role: "Full-Stack Software Engineer & Product Creator",
+    company: "KalkiDynamics",
+    url: "https://www.kalkidynamics.com",
+    role: "Founder & Lead Engineer",
     period: "2024 – Present",
     duration: "Ongoing",
     location: "Ahmedabad, India (Remote & On-site)",
     type: "Commercial / Product",
-    description: "Built, launched, and commercially sold software solutions to real business clients.",
+    description: "Founded KalkiDynamics, an AI, ERP/CRM and custom software company in Ahmedabad. Built, launched, and commercially sold software to real business clients.",
     highlights: [
       "Independently conceived, engineered, and commercially sold Fitness365 (gym operations software) to a local gym owner, covering memberships, renewals, and financial logs.",
       "Built full-stack web applications and custom automation pipelines (PDF/PPT generation, data scrapers, computer vision prototypes) for diverse client requirements.",

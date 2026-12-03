@@ -50,7 +50,11 @@ export default function Experience() {
                 </p>
                 <h3 className="mt-3 font-display text-2xl font-semibold tracking-tight sm:text-3xl">{job.role}</h3>
                 <p className="mt-1 text-paper-dim">
-                  {job.company} <span className="text-paper-mute">— {job.location}</span>
+                  {job.url ? (
+                    <a href={job.url} target="_blank" rel="noopener" className="link-underline text-paper hover:text-gold">{job.company}</a>
+                  ) : (
+                    job.company
+                  )}{' '}<span className="text-paper-mute">— {job.location}</span>
                 </p>
                 <p className="mt-5 leading-relaxed text-paper">{job.description}</p>
                 <ul className="mt-5 space-y-2.5">

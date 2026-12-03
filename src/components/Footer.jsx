@@ -48,6 +48,7 @@ export default function Footer() {
         <div>
           <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-paper-mute">Elsewhere</p>
           <ul className="mt-4 space-y-2 text-sm">
+            <li><a href={SITE.companyUrl} target="_blank" rel="noopener" className="link-underline text-paper-dim hover:text-paper">{SITE.company}</a></li>
             <li><a href={SITE.linkedin} target="_blank" rel="noreferrer me" className="link-underline text-paper-dim hover:text-paper">LinkedIn</a></li>
             <li><a href={SITE.github} target="_blank" rel="noreferrer me" className="link-underline text-paper-dim hover:text-paper">GitHub</a></li>
             <li><a href={SITE.contra} target="_blank" rel="noreferrer me" className="link-underline text-paper-dim hover:text-paper">Contra</a></li>
@@ -57,7 +58,7 @@ export default function Footer() {
       </div>
 
       <div className="container-x mt-16 flex flex-wrap items-center justify-between gap-4 font-mono text-[11px] text-paper-mute">
-        <span>© {2026} Bhavy Nayak · bhavynayak.in</span>
+        <span>© {2026} Bhavy Nayak · Founder, <a href={SITE.companyUrl} target="_blank" rel="noopener" className="link-underline hover:text-paper">{SITE.company}</a></span>
         <span>Ahmedabad · <LocalTime /> IST</span>
         <button onClick={() => scrollToTarget(0)} className="inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 transition-colors hover:border-gold hover:text-paper">
           Back to top <ArrowUp className="h-3.5 w-3.5" />

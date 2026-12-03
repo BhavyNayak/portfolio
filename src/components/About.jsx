@@ -37,7 +37,8 @@ export default function About() {
               </p>
               <p className="leading-relaxed">
                 At <strong className="font-medium text-paper">Edgesphere Innovation</strong> I built an autonomous US-tax AI agent on LangChain and GPT-4.
-                At <strong className="font-medium text-paper">Warlock Technologies</strong> I shipped Django REST APIs for ERP logistics. And on my own I built and sold{' '}
+                At <strong className="font-medium text-paper">Warlock Technologies</strong> I shipped Django REST APIs for ERP logistics. And I founded{' '}
+                <a href="https://www.kalkidynamics.com" target="_blank" rel="noopener" className="link-underline font-medium text-paper hover:text-gold">KalkiDynamics</a>, my AI, ERP/CRM and software company, where I built and sold{' '}
                 <strong className="font-medium text-gold">Fitness365</strong> to a commercial gym. People sometimes search for me as <em>Bhavya Nayak</em> — same person, same code.
               </p>
             </div>
