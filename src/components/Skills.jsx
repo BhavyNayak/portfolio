@@ -40,7 +40,7 @@ export default function Skills() {
       // Cards rise in with a 3D tilt, then their skill lines + level bars cascade
       gsap.utils.toArray('.skill-card').forEach((card, i) => {
         const tl = gsap.timeline({ scrollTrigger: { trigger: card, start: 'top 88%', once: true } });
-        tl.from(card, { y: 90, rotateX: -18, opacity: 0, transformPerspective: 1200, transformOrigin: '50% 100%', duration: 1.2, ease: 'expo.out', delay: (i % 2) * 0.12 })
+        tl.from(card, { y: 90, rotateX: -18, opacity: 0, transformPerspective: 1200, transformOrigin: '50% 100%', duration: 1.2, ease: 'expo.out', delay: (i % 2) * 0.12, clearProps: 'transform,opacity' })
           .from(card.querySelectorAll('.skill-item'), { x: -16, opacity: 0, duration: 0.6, stagger: 0.04, ease: 'power3.out' }, '-=0.8')
           .from(card.querySelectorAll('.skill-bar'), { scaleX: 0, duration: 0.9, stagger: 0.04, ease: 'expo.out' }, '<');
       });

@@ -16,6 +16,17 @@ function LocalTime() {
   return <span suppressHydrationWarning>{time || '—'}</span>;
 }
 
+function Wordmark({ children, ...textProps }) {
+  return (
+    <svg viewBox="0 0 1000 232" className="block h-auto w-full select-none" role="presentation">
+      {children}
+      <text x="0" y="176" textLength="1000" lengthAdjust="spacingAndGlyphs" fontSize="214" fontWeight="700" fontFamily="'Bricolage Grotesque Variable', system-ui, sans-serif" letterSpacing="-6" {...textProps}>
+        Bhavy Nayak
+      </text>
+    </svg>
+  );
+}
+
 export default function Footer() {
   const markRef = useRef(null);
 
@@ -25,7 +36,15 @@ export default function Footer() {
     const ctx = gsap.context(() => {
       const st = { trigger: svg.parentElement, start: 'top bottom', end: 'bottom bottom', scrub: 1 };
       gsap.fromTo(svg, { yPercent: 55, opacity: 0.2 }, { yPercent: 0, opacity: 1, ease: 'none', scrollTrigger: st });
-      gsap.fromTo(svg.querySelector('.fm-sheen'), { attr: { x: -400 } }, { attr: { x: 1000 }, ease: 'none', scrollTrigger: { ...st } });
+      // One sweep when the wordmark arrives (not scrubbed: repainting a text clip-path every
+      // scroll frame is what made the end of the page stutter).
+      const sweep = gsap.timeline({
+        defaults: { duration: 2.4, ease: 'power2.inOut' },
+        scrollTrigger: { trigger: svg.parentElement, start: 'top 75%', once: true },
+      });
+      sweep
+        .fromTo(svg.querySelector('.fm-window'), { xPercent: -100 }, { xPercent: 333.334 }, 0)
+        .fromTo(svg.querySelector('.fm-inner'), { xPercent: 30 }, { xPercent: -100 }, 0);
     });
     return () => ctx.revert();
   }, []);
@@ -65,32 +84,32 @@ export default function Footer() {
         </button>
       </div>
 
-      {/* Giant wordmark: SVG with textLength so it always fits the width exactly (never clipped) */}
+      {/* Giant wordmark: SVG with textLength so it always fits the width exactly (never clipped).
+          The gold sheen is a soft-edged window sliding across while a gold copy slides the other
+          way inside it: two transforms, so the sweep runs on the compositor with zero repaints. */}
       <div className="container-x mt-12 overflow-hidden pb-2" aria-hidden="true">
-        <svg ref={markRef} viewBox="0 0 1000 232" className="footer-mark block h-auto w-full select-none" role="presentation">
-          <defs>
-            <linearGradient id="fm-grad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#efebe3" stopOpacity="0.16" />
-              <stop offset="100%" stopColor="#efebe3" stopOpacity="0.02" />
-            </linearGradient>
-            <linearGradient id="fm-sheen" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#e8b64c" stopOpacity="0" />
-              <stop offset="50%" stopColor="#e8b64c" stopOpacity="0.55" />
-              <stop offset="100%" stopColor="#e8b64c" stopOpacity="0" />
-            </linearGradient>
-            <clipPath id="fm-clip">
-              <text x="0" y="176" textLength="1000" lengthAdjust="spacingAndGlyphs" fontSize="214" fontWeight="700" fontFamily="'Bricolage Grotesque Variable', system-ui, sans-serif" letterSpacing="-6">
-                Bhavy Nayak
-              </text>
-            </clipPath>
-          </defs>
-          <text x="0" y="176" textLength="1000" lengthAdjust="spacingAndGlyphs" fontSize="214" fontWeight="700" fontFamily="'Bricolage Grotesque Variable', system-ui, sans-serif" letterSpacing="-6" fill="url(#fm-grad)">
-            Bhavy Nayak
-          </text>
-          <g clipPath="url(#fm-clip)">
-            <rect className="fm-sheen" x="-400" y="0" width="400" height="232" fill="url(#fm-sheen)" />
-          </g>
-        </svg>
+        <div ref={markRef} className="footer-mark relative will-change-transform">
+          <Wordmark fill="url(#fm-grad)">
+            <defs>
+              <linearGradient id="fm-grad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#efebe3" stopOpacity="0.16" />
+                <stop offset="100%" stopColor="#efebe3" stopOpacity="0.02" />
+              </linearGradient>
+            </defs>
+          </Wordmark>
+          <div
+            className="fm-window pointer-events-none absolute inset-y-0 left-0 w-[30%] overflow-hidden will-change-transform"
+            style={{
+              transform: 'translateX(-100%)',
+              maskImage: 'linear-gradient(90deg, transparent, #000 50%, transparent)',
+              WebkitMaskImage: 'linear-gradient(90deg, transparent, #000 50%, transparent)',
+            }}
+          >
+            <div className="fm-inner absolute inset-y-0 left-0 w-[333.334%] will-change-transform" style={{ transform: 'translateX(30%)' }}>
+              <Wordmark fill="#e8b64c" fillOpacity="0.55" />
+            </div>
+          </div>
+        </div>
       </div>
     </footer>
   );

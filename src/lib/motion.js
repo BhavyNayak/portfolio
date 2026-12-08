@@ -3,6 +3,9 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 if (typeof window !== 'undefined') {
   gsap.registerPlugin(ScrollTrigger);
+  // Mobile URL-bar show/hide must not trigger a full re-layout of every trigger (the main source of
+  // jumps on phones).
+  ScrollTrigger.config({ ignoreMobileResize: true });
 }
 
 export { gsap, ScrollTrigger };
@@ -20,8 +23,8 @@ export async function initSmoothScroll() {
   if (lenis || prefersReducedMotion()) return lenis;
   const { default: Lenis } = await import('lenis');
   lenis = new Lenis({
-    duration: 1.15,
-    easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+    lerp: 0.11, // frame-rate–independent inertia: feels smoother on trackpads + high-refresh screens
+    wheelMultiplier: 1,
     prevent: (node) => !!node.closest?.('[data-lenis-prevent], .calendly-overlay, .calendly-popup'),
   });
   lenis.on('scroll', ScrollTrigger.update);

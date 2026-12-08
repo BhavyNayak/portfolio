@@ -25,6 +25,7 @@ export default function CoinStage() {
     if (!layer || !coin) return;
 
     const reduced = prefersReducedMotion();
+    const sheens = coin.querySelectorAll('.coin-sheen');
     const fine = isFinePointer();
 
     let vw = window.innerWidth;
@@ -169,7 +170,8 @@ export default function CoinStage() {
       layer.style.opacity = cur.op.toFixed(3);
       layer.style.transform = `translate3d(${(cur.x - BASE / 2).toFixed(2)}px, ${(cur.y - BASE / 2 + bob + user.jump).toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
       coin.style.transform = `rotateX(${(cur.rx + wobble).toFixed(2)}deg) rotateY(${cur.ry.toFixed(2)}deg)`;
-      coin.style.setProperty('--sheen', `${(Math.sin((cur.ry * Math.PI) / 180) * 55).toFixed(1)}%`);
+      const sheen = `translate3d(${(Math.sin((cur.ry * Math.PI) / 180) * 55).toFixed(1)}%, 0, 0)`;
+      for (let i = 0; i < sheens.length; i++) sheens[i].style.transform = sheen;
     };
 
     const faceOf = (deg) => {

@@ -40,7 +40,7 @@ export default function Experience() {
 
         <ol className="xp-list relative lg:col-span-8">
           <span className="absolute bottom-0 left-[7px] top-2 w-px bg-line" aria-hidden="true" />
-          <span className="xp-line absolute bottom-0 left-[7px] top-2 w-px origin-top bg-gold" aria-hidden="true" />
+          <span className="xp-line absolute bottom-0 left-[7px] top-2 w-px origin-top bg-gold will-change-transform" aria-hidden="true" />
           {experienceData.map((job) => (
             <li key={job.company} className="relative pb-16 pl-10 last:pb-0 sm:pl-14">
               <span className="xp-dot absolute left-0 top-2 h-[15px] w-[15px] rounded-full border-4 border-ink bg-gold" aria-hidden="true" />

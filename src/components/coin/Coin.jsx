@@ -32,6 +32,7 @@ export default function Coin({ coinRef }) {
 
       <div className="coin-face coin-front">
         <RingText id="coin-ring-front" text="BHAVY NAYAK • FULL-STACK ENGINEER • AI AUTOMATION • " />
+        <div className="coin-sheen" aria-hidden="true" />
         <div className="coin-inner">
           <span className="coin-mono" style={{ fontSize: 132 }}>BN</span>
         </div>
@@ -39,6 +40,7 @@ export default function Coin({ coinRef }) {
 
       <div className="coin-face coin-back">
         <RingText id="coin-ring-back" text="BUILD • SHIP • SCALE • AHMEDABAD, INDIA • SINCE 2024 • " />
+        <div className="coin-sheen" aria-hidden="true" />
         <div className="coin-inner">
           <div className="flex flex-col items-center gap-2">
             <span className="coin-mono" style={{ fontSize: 96 }}>&lt;/&gt;</span>

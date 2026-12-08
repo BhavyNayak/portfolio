@@ -14,14 +14,23 @@ export default function Navbar({ onOpenTerminal }) {
   // Hide on scroll down, reveal on scroll up
   useEffect(() => {
     const bar = barRef.current;
+    const state = { scrolled: false, hidden: false };
     const st = ScrollTrigger.create({
       start: 0,
       end: 'max',
+      // Only act when the state actually flips — not a new tween + React update every frame.
       onUpdate: (self) => {
         const y = self.scroll();
-        setScrolled(y > 40);
+        const isScrolled = y > 40;
+        if (isScrolled !== state.scrolled) {
+          state.scrolled = isScrolled;
+          setScrolled(isScrolled);
+        }
         const hide = self.direction === 1 && y > 300;
-        gsap.to(bar, { yPercent: hide ? -130 : 0, duration: 0.5, ease: 'power3.out', overwrite: true });
+        if (hide !== state.hidden) {
+          state.hidden = hide;
+          gsap.to(bar, { yPercent: hide ? -130 : 0, duration: 0.5, ease: 'power3.out', overwrite: true });
+        }
       },
     });
     return () => st.kill();
@@ -47,14 +56,14 @@ export default function Navbar({ onOpenTerminal }) {
 
   return (
     <>
-      <header ref={barRef} className="fixed inset-x-0 top-0 z-50 pt-3 sm:pt-4">
+      <header ref={barRef} className="fixed inset-x-0 top-0 z-50 pt-3 will-change-transform sm:pt-4">
         {/* Soft fade so content never shows through above the floating nav */}
         <div aria-hidden="true" className={`pointer-events-none absolute inset-x-0 top-0 -z-10 h-28 bg-gradient-to-b from-ink via-ink/80 to-transparent transition-opacity duration-500 ${scrolled ? 'opacity-100' : 'opacity-0'}`} />
         <div className="container-x">
           <nav
             aria-label="Primary"
-            className={`flex items-center justify-between rounded-full border px-3 py-2 transition-all duration-500 sm:px-4 ${
-              scrolled ? 'border-line bg-ink/70 backdrop-blur-xl' : 'border-transparent bg-transparent'
+            className={`flex items-center justify-between rounded-full border px-3 py-2 transition-[background-color,border-color] duration-500 sm:px-4 ${
+              scrolled ? 'border-line bg-ink-800/90' : 'border-transparent bg-transparent'
             }`}
           >
             <a href="#home" className="group flex items-center gap-2.5">

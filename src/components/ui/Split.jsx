@@ -21,7 +21,7 @@ export function SplitHeading({ as: Tag = 'h2', text, className = '', accent = []
       {words.map((w, i) => (
         <React.Fragment key={i}>
           <span className="split-line">
-            <span className={`word ${accent.includes(w) ? 'text-gold' : ''}`}>{w}</span>
+            <span className={`word ${accent.includes(w) ? 'text-gold' : ''}`} style={{ '--wi': i }}>{w}</span>
           </span>
           {i < words.length - 1 ? ' ' : null}
         </React.Fragment>

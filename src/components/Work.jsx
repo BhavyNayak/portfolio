@@ -50,7 +50,7 @@ function ProjectCard({ project, index, onOpen }) {
           <Art index={index} color={color} />
         </div>
         <span className="absolute left-6 top-5 font-mono text-xs text-paper-dim">{String(index + 1).padStart(2, '0')} / {String(projectsData.length).padStart(2, '0')}</span>
-        <span className="absolute bottom-5 left-6 rounded-full border px-3 py-1 font-mono text-[10px] uppercase tracking-wider backdrop-blur" style={{ color, borderColor: `${color}55`, background: '#0a0a0b80' }}>
+        <span className="absolute bottom-5 left-6 rounded-full border px-3 py-1 font-mono text-[10px] uppercase tracking-wider" style={{ color, borderColor: `${color}55`, background: '#0a0a0bd9' }}>
           {project.badge}
         </span>
       </div>
@@ -144,7 +144,7 @@ export default function Work() {
           </div>
         </div>
         <div className="absolute bottom-8 left-1/2 hidden h-px w-[min(40vw,480px)] -translate-x-1/2 bg-line lg:block" aria-hidden="true">
-          <div ref={barRef} className="h-full origin-left bg-gold" style={{ transform: 'scaleX(0)' }} />
+          <div ref={barRef} className="h-full origin-left bg-gold will-change-transform" style={{ transform: 'scaleX(0)' }} />
         </div>
       </div>
 

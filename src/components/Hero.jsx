@@ -34,7 +34,8 @@ export default function Hero() {
       {/* Ambient glow */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute right-[-10%] top-[5%] h-[60vw] max-h-[720px] w-[60vw] max-w-[720px] rounded-full bg-gold/10 blur-[140px]"
+        className="pointer-events-none absolute right-[-10%] top-[5%] h-[60vw] max-h-[720px] w-[60vw] max-w-[720px] rounded-full"
+        style={{ background: 'radial-gradient(closest-side, rgba(232,182,76,0.13), transparent 72%)' }}
       />
 
       <div className="container-x relative flex flex-1 flex-col">
@@ -51,10 +52,10 @@ export default function Hero() {
 
         <div className="relative flex flex-1 flex-col justify-center py-8 lg:py-4">
           <h1 className="hero-name relative font-display font-bold leading-[0.9] tracking-tightest text-[clamp(5rem,25vw,10rem)] lg:text-[clamp(8rem,16.5vw,16rem)]">
-            <span className="hero-line-1 block">
+            <span className="hero-line-1 block will-change-transform">
               <SplitChars text="Bhavy" />
             </span>{' '}
-            <span className="hero-line-2 block text-right lg:pr-[3vw]">
+            <span className="hero-line-2 block text-right will-change-transform lg:pr-[3vw]">
               <SplitChars text="Nayak" offset={5} />
               <span className="split-line"><span className="char text-gold" style={{ '--i': 10 }}>.</span></span>
             </span>

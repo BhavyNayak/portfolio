@@ -15,7 +15,7 @@ export default function ScrollProgress() {
   }, []);
   return (
     <div className="fixed left-0 right-0 top-0 z-[55] h-[2px] bg-transparent" aria-hidden="true">
-      <div ref={bar} className="h-full origin-left bg-gold" style={{ transform: 'scaleX(0)' }} />
+      <div ref={bar} className="h-full origin-left bg-gold will-change-transform" style={{ transform: 'scaleX(0)' }} />
     </div>
   );
 }

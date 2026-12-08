@@ -11,6 +11,8 @@ export default function Backdrop() {
 
   useEffect(() => {
     if (prefersReducedMotion()) return;
+    // Parallax only on desktop-class devices; phones get a static ambient light.
+    if (!window.matchMedia('(min-width: 768px) and (hover: hover)').matches) return;
     const ctx = gsap.context(() => {
       const st = { trigger: document.documentElement, start: 'top top', end: 'bottom bottom', scrub: 1.5 };
       gsap.to('.bd-w1', { yPercent: 60, xPercent: -20, ease: 'none', scrollTrigger: st });

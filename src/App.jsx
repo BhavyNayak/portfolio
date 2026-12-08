@@ -45,20 +45,27 @@ export default function App() {
     initSmoothScroll();
 
     const ctx = gsap.context(() => {
+      // Reveal = add a class; the CSS transition runs on the compositor. Once it has finished the
+      // attribute is dropped, so the element holds no transform / layer and its own hover
+      // transitions work normally again.
       ScrollTrigger.batch('[data-reveal]', {
         start: 'top 90%',
         once: true,
-        onEnter: (els) => gsap.to(els, { opacity: 1, y: 0, duration: 1.1, ease: 'expo.out', stagger: 0.08, overwrite: true }),
+        onEnter: (els) =>
+          els.forEach((el, i) => {
+            const delay = i * 0.08;
+            el.style.setProperty('--rd', `${delay}s`);
+            el.classList.add('is-in');
+            setTimeout(() => {
+              el.removeAttribute('data-reveal');
+              el.classList.remove('is-in');
+              el.style.removeProperty('--rd');
+            }, (1.15 + delay) * 1000);
+          }),
       });
 
       gsap.utils.toArray('[data-split]').forEach((el) => {
-        gsap.to(el.querySelectorAll('.word'), {
-          y: 0,
-          duration: 1.2,
-          ease: 'expo.out',
-          stagger: 0.06,
-          scrollTrigger: { trigger: el, start: 'top 88%', once: true },
-        });
+        ScrollTrigger.create({ trigger: el, start: 'top 88%', once: true, onEnter: () => el.classList.add('is-in') });
       });
 
       gsap.utils.toArray('[data-words]').forEach((el) => {
